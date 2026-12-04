@@ -31,7 +31,7 @@ const LAYERS = [
       {
         meta: "校級｜研究誠信辦公室",
         title: "國立臺灣大學生成式 AI 使用與研究誠信指引",
-        desc: "2026/7/3 公布。適用師生及研究人員；涵蓋研究誠信、AI 使用責任、資訊查核、揭露等，並明定各單位可依學門特性另訂細則。",
+        desc: "2026/7/3 公布。適用師生及研究人員；涵蓋研究誠信、AI 使用責任、資訊查核、揭露等。揭露項目包括工具名稱、版本、日期、使用目的、操作方式、介入程度，以及 AI 生成內容如何納入研究或文稿；受邀擔任論文、學位論文或研究計畫審查人時，原則上不得將受審文件輸入開放式生成式 AI 工具。指引本身無相應懲戒規範（違反事項可能產生研究誠信風險），並明定各單位可依學門特性另訂細則。",
         url: "https://ori.ntu.edu.tw/news/detail/news_sn/108",
         linkText: "官方公告暨指引下載"
       }
@@ -71,7 +71,7 @@ const LAYERS = [
       {
         meta: "所級｜公衛學院健康政策與管理研究所",
         title: "教學研究行為守則－生成式 AI 工具的使用",
-        desc: "2025/6/12 所務會議通過、6/15 發布。師生可依教研需求使用 AI，但須尊重隱私並清楚揭露 AI 工具類型、編輯或生成內容及其範圍；所有 AI 編輯或生成內容都須由使用者自行查核真實性並負作者責任。學生撰寫學位論文使用 AI 工具，未清楚揭露使用方式或未確保內容之真實性者，視為抄襲或舞弊之違反學術倫理行為。",
+        desc: "2025/5/9 所務會議通過，2026/6/12 修正通過、6/15 發布。師生可依教研需求使用 AI，但須尊重隱私並清楚揭露 AI 工具類型、編輯或生成內容及其範圍；所有 AI 編輯或生成內容都須由使用者自行查核真實性並負作者責任。學生撰寫學位論文使用 AI 工具，未清楚揭露使用方式或未確保內容之真實性者，視為抄襲或舞弊之違反學術倫理行為。",
         url: "https://ntuhpm.ntu.edu.tw/uploads/root/ntuhpm/HPM_Academic_Conduct_20260615.pdf",
         linkText: "健管所教學研究行為守則（2026.6.15 更新）"
       }
@@ -104,9 +104,12 @@ const LAYERS = [
       {
         meta: "校級研究支援｜臺大圖書館",
         title: "HELP 講堂 AI 素養系列講義",
-        desc: "AI 資訊素養、資訊查核、學術引用與研究使用支援。最新已公開講義：2026/5/25〈用對 AI，學術研究不踩線〉；下一版：2026/9/24〈從生成式 AI 談資訊查核與學術文獻引用〉，講義待課後公布。",
-        url: "https://www.lib.ntu.edu.tw/img/tulblog/HELP/HELP_20260525_AI.pdf",
-        linkText: "用對 AI，學術研究不踩線（2026/5/25）"
+        desc: "AI 資訊素養、資訊查核、學術引用與研究使用支援。最新已公開講義：2026/9/24〈從生成式 AI 談資訊查核與學術文獻引用〉；前一版：2026/5/25〈用對 AI，學術研究不踩線〉。",
+        url: "https://www.lib.ntu.edu.tw/img/tulblog/HELP/HELP_20260924_AI.pdf",
+        linkText: "從生成式 AI 談資訊查核與學術文獻引用（2026/9/24）",
+        moreLinks: [
+          { url: "https://www.lib.ntu.edu.tw/img/tulblog/HELP/HELP_20260525_AI.pdf", linkText: "用對 AI，學術研究不踩線（2026/5/25）" }
+        ]
       },
       {
         meta: "校級研究支援｜臺大圖書館",
@@ -126,14 +129,14 @@ const COURSE_CASES = [
   { name: "英文寫作與論述策略", url: "https://nol.ntu.edu.tw/nol/coursesearch/print_table.php?course_id=Q01%20M0650&class=04&dpt_code=Q010&lang=CH&semester=115-1&ser_no=37523", desc: "使用工具進行寫作前後練習、編修與校對", light: "🟢→🟡", tip: "要求個人判斷與修訂歷程" },
   { name: "英文段落寫作", url: "https://nol.ntu.edu.tw/nol/coursesearch/print_table.php?course_id=Q01%20U0650&class=01&dpt_code=Q010&lang=CH&semester=115-1&ser_no=54523", desc: "限於構思、聚類與文字修訂；須揭露並交原稿與 prompts", light: "🟡", tip: "限定 AI 介入位置並保留歷程" },
   { name: "職場英文寫作與口語表達", url: "https://nol.ntu.edu.tw/nol/coursesearch/print_table.php?course_id=Q01%20U0520&class=02&dpt_code=Q010&lang=CH&semester=115-1&ser_no=41579", desc: "履歷、自我介紹與面試應答練習", light: "🟢→🟡", tip: "AI 協助後仍須自主編修與負責" },
-  { name: "高等工商心理學", url: "https://nol.ntu.edu.tw/nol/coursesearch/print_table.php?course_id=227%20M2830&class=&dpt_code=2270&lang=CH&semester=115-1&ser_no=19995", desc: "不得過度讓 AI 產出團體報告、討論作業與期末報告", light: "🟡", tip: "防止複製貼上取代個人觀點" },
+  { name: "高等工商心理學", url: "https://nol.ntu.edu.tw/nol/coursesearch/print_table.php?course_id=227%20M2830&class=&dpt_code=2270&lang=CH&semester=115-1&ser_no=19995", desc: "可用生成式 AI 協助學習、資料整理與報告準備；用於構想、整理或潤飾無須特別註明，實質參與產出建議簡要說明；團體報告、討論作業與期末報告若直接採用 AI 產出而缺乏理解思考，將影響評分", light: "🟡", tip: "防止複製貼上取代個人觀點" },
   { name: "社會工作理論", url: "https://nol.ntu.edu.tw/nol/coursesearch/print_table.php?course_id=330%20M1000&class=&dpt_code=3300&semester=115-1&ser_no=55292&lang=CH", desc: "可用生成式 AI 輔助學習；須註明過程並提供內容審閱", light: "🟡", tip: "使用、揭露、審閱三者要一起看" },
   { name: "大學國文：文學鑑賞與寫作（一）", url: "https://nol.ntu.edu.tw/nol/coursesearch/print_table.php?course_id=101%2080110&class=18&dpt_code=0000&ser_no=01011&semester=115-1&lang=CH", desc: "個人作業禁止直接由 AI 撰寫；未思考、修訂或查證可扣分或零分", light: "🔴", tip: "禁止的是特定代勞任務，不宜擴大為全課禁用" }
 ];
 
 function CourseCaseBlock() {
   return (
-    <Block title="課程層級案例｜臺大 114-2、115-1 公開課程大綱">
+    <Block title="課程層級案例｜臺大 115-1 公開課程大綱">
       <p className="hint" style={{marginBottom:10}}>
         下表的燈號是依臺大教學發展中心「課程生成式 AI 使用原則」課程設計參考框架所做的教材映射，
         <strong>不是臺大對個別課程發布的官方燈號，也不代表臺大全校共同政策</strong>；每學期、班別與教師的課程大綱可能不同，應以最新官方課綱頁面為準。
@@ -161,6 +164,10 @@ function CourseCaseBlock() {
           </tbody>
         </table>
       </div>
+      <p className="hint" style={{marginTop:14}}>
+        想看更多臺大教師的 AI 教學與評量做法，可參考 NTU AI-in-Sight「教學與評量」專區的實例分享：
+      </p>
+      <a className="resource-card__link" href="https://aiinsight.ntu.edu.tw/zh-TW/topics/2" target="_blank" rel="noopener noreferrer">臺大教師 AI 教學實例分享 ↗</a>
     </Block>
   );
 }
@@ -172,6 +179,11 @@ function ResourceCard({ item }) {
       <p className="resource-card__title">{item.title}</p>
       <p className="resource-card__desc">{item.desc}</p>
       <a className="resource-card__link" href={item.url} target="_blank" rel="noopener noreferrer">{item.linkText} ↗</a>
+      {(item.moreLinks || []).map((l, i) => (
+        <div key={i} style={{marginTop:6}}>
+          <a className="resource-card__link" href={l.url} target="_blank" rel="noopener noreferrer">{l.linkText} ↗</a>
+        </div>
+      ))}
     </div>
   );
 }
@@ -191,7 +203,7 @@ function App() {
             整理成校級研究誠信、校級教學框架（含實際課程案例）、院系所自訂規範、學術出版倫理、圖書館引用支援共五層。
           </p>
           <div className="callout callout--muted" style={{marginTop:16}}>
-            這份整理僅供查找方向參考，不是正式法規本身；連結內容以各單位官方頁面當下公告為準，實際規定請一律以最新官方頁面為準。更新日期：2026-09-24。
+            這份整理僅供查找方向參考，不是正式法規本身；連結內容以各單位官方頁面當下公告為準，實際規定請一律以最新官方頁面為準。更新日期：2026-12-05。
           </div>
         </header>
 
@@ -234,7 +246,7 @@ function App() {
 
         <Block title="這份清單沒有涵蓋什麼">
           <div className="callout callout--muted">
-            上面的課程層級案例只挑了 114-2、115-1 學期九門公開課綱做示範，不是臺大課程的完整清單，也不代表校方對這些課程訂出官方燈號。
+            上面的課程層級案例只挑了 115-1 學期九門公開課綱做示範，不是臺大課程的完整清單，也不代表校方對這些課程訂出官方燈號。
             除此之外，大多數教師自訂的課程規則（揭露原則、允許／禁止範圍等）仍分散在個別課程大綱與教師公告中，沒有集中收錄——
             使用 AI 前，仍應先看自己這門課當學期的課程大綱與教師公告，那才是第一順位要查的規範。
           </div>
