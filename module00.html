@@ -13,7 +13,8 @@
 <body>
 <div id="root"></div>
 <script type="text/babel">
-const { SiteHeader, SiteFooter, ModuleHero, Block, ReflectionQuestions, ModulePager } = window.SiteShared;
+const { useState } = React;
+const { SiteHeader, SiteFooter, ModuleHero, Block, ReflectionQuestions, PracticeNote, PracticeField, ModulePager } = window.SiteShared;
 
 const GOALS = [
   "說明這門課的定位：AI 基礎素養，不是工具開發或進階實作課",
@@ -28,13 +29,16 @@ const QUESTIONS = [
 ];
 
 function App() {
+  const [answer, setAnswer] = useState({ adopt: "", evidence: "", owner: "" });
+  const set = (key) => (e) => setAnswer({ ...answer, [key]: e.target.value });
+
   return (
     <React.Fragment>
       <SiteHeader />
       <main className="page-shell">
         <ModuleHero
           id="00"
-          type="純內容展示"
+          type="內容展示＋練習題"
           title="課程定位"
           intro="這門課是「AI 基礎素養」課程，不是 AI 工具開發課，也不會教提示詞工程或 Agent 開發。課程要建立的是：在 AI 時代仍能維持研究判斷、資訊查證與研究責任的能力。"
           goals={GOALS}
@@ -42,8 +46,23 @@ function App() {
 
         <Block title="核心收穫">
           <div className="callout">
-            AI 是課程入口，但真正的學習重點是研究判斷、資訊素養、研究驗證與責任承擔。
+            <p style={{marginBottom:10}}>AI 是課程入口，但真正的學習重點是研究判斷、資訊素養、研究驗證與責任承擔。</p>
+            <p>整套課程沿著同一條主線：<strong>先界定任務，再安排協助，經過證據查核後決定採納，最後說明過程並承擔責任。</strong>研究者的責任從第一次決定要不要使用 AI 就已開始。</p>
           </div>
+        </Block>
+
+        <Block title="開場練習｜你會採用這句話嗎？">
+          <PracticeNote />
+          <p style={{margin:"12px 0 10px"}}>假設你想在研究報告中寫下這句話：</p>
+          <div className="callout callout--muted" style={{marginBottom:10}}>
+            「AI 作物病害辨識的高準確率，代表可以直接用於田間。」
+          </div>
+          <p className="hint" style={{marginBottom:16}}>
+            這是課堂設定的待查主張，不是已被證明的研究結論。Module 05 的農業閱讀案例會逐步檢查它，到 Module 07 再請你重寫一次。本頁內容不會儲存，請自行複製或拍照留下這份初答。
+          </p>
+          <PracticeField label="① 你會不會採用這句話？為什麼？" rows={3} value={answer.adopt} onChange={set("adopt")} />
+          <PracticeField label="② 你需要什麼證據，才能決定？" rows={3} value={answer.evidence} onChange={set("evidence")} />
+          <PracticeField label="③ 如果這句話寫錯了，誰應該對它負責？" rows={2} value={answer.owner} onChange={set("owner")} />
         </Block>
 
         <Block title="討論／反思題">
