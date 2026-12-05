@@ -206,6 +206,15 @@ const REFERENCES = [
   ["經濟部智慧財產局. (2026d, October 28). 電子郵件 1151028 [投稿授權、註明出處與 AI 成果保護說明].", "https://www.tipo.gov.tw/tw/copyright/692-99917.html"]
 ];
 
+const AREE_ITEMS = [
+  { title: "學術出版社 AI 揭露原則與建議、生成式 AI 用於學術研究：兩份問答集", use: "對照出版社政策比較、揭露決策卡與研究責任（2026.09.21 版、2026.06.01 版）", url: "https://ethics.moe.edu.tw/resource/knowledge/redirect/?pid=14" },
+  { title: "海報：留意生成式 AI 用於學術與研究活動時的 6 個關鍵", use: "課堂快速總覽", url: "https://ethics.moe.edu.tw/resource/poster2/redirect/?pid=26" },
+  { title: "《AI世代的學術寫作指南──給研究生的參考手冊》（2026 年 2 月）", use: "研究生課後閱讀", url: "https://ethics.moe.edu.tw/resource/ebook/redirect/?pid=5&l=0" },
+  { title: "數位課程 0214：生成式 AI 的著作權與 CC 授權應用", use: "著作權（需註冊登入）", url: "https://ethics.moe.edu.tw/courses_list/intro/217/" },
+  { title: "數位課程 0215：生成式 AI 用於研究的學術倫理", use: "研究倫理（需註冊登入）", url: "https://ethics.moe.edu.tw/courses_list/intro/225/" },
+  { title: "數位課程 0216：我們可以用 AI 審查論文及研究計畫嗎？", use: "審查保密（需註冊登入）", url: "https://ethics.moe.edu.tw/courses_list/intro/240/" }
+];
+
 function App() {
   const [extra, setExtra] = useState({});
   const setX = (key) => (e) => setExtra({ ...extra, [key]: e.target.value });
@@ -551,6 +560,23 @@ function App() {
 
         <Block title="討論／反思題">
           <ReflectionQuestions questions={QUESTIONS} />
+        </Block>
+
+        <Block title="延伸學習｜教育部學術倫理教材包">
+          <p style={{marginBottom:14}}>
+            教育部臺灣學術倫理教育資源中心整理的
+            <a href="https://ethics.moe.edu.tw/packagepost/detail/5/" target="_blank" rel="noopener" style={{color:"var(--ink)",fontWeight:600}}> 議題教材包「生成式AI應用於教學與研究」 ↗</a>
+            （頁面更新日期：2026-12-01），另收錄影片、Podcast、講座簡報與國內外規範。以下是和本模組最相關的幾項：
+          </p>
+          <ul className="reflection-list">
+            {AREE_ITEMS.map((r, i) => (
+              <li key={i}>
+                <a href={r.url} target="_blank" rel="noopener" style={{color:"var(--ink)",fontWeight:600}}>{r.title} ↗</a>
+                <span className="hint"> — {r.use}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="hint" style={{marginTop:12}}>資料來源：教育部臺灣學術倫理教育資源中心。引用其內容時，請依該中心的引用格式規定註明出處。</p>
         </Block>
 
         <Block title="參考資料">
