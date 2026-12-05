@@ -19,16 +19,55 @@ const { SiteHeader, SiteFooter, ModuleHero, Block, ReflectionQuestions, Practice
 const GOALS = [
   "說明研究驗證在 AI 時代的重要性",
   "建立從來源、脈絡、比對到責任歸屬的基本驗證框架",
-  "分辨第一手、第二手與 AI 彙整形成的第三手資料，並依資料層級決定查核與引用方式"
+  "分辨第一手、第二手與 AI 彙整形成的第三手資料，並依資料層級決定查核與引用方式",
+  "逐項核對 AI 生成或匯入的書目資料，判斷作品存在、書目欄位與 DOI 是否指向同一作品，並說明自動查核工具的能力與限制",
+  "依模型版本、測試時間與任務條件判斷研究的適用範圍，區分模型輸出與出版紀錄的證據，並改寫過度概括的能力主張"
 ];
 
 const QUESTIONS = [
   "你如何判斷自己看到的是第一手、第二手，還是經過多次轉述的第三手資料？",
   "如果內容看起來合理，但無法追溯來源，你會怎麼做？",
-  "如果你沒有讀過原文，只看過別人的摘要，你在報告中可以怎麼誠實地表述？"
+  "如果你沒有讀過原文，只看過別人的摘要，你在報告中可以怎麼誠實地表述？",
+  "DOI 無法解析時，哪些情況可能造成查詢失敗？你還會用哪些來源確認作品是否存在？",
+  "自動工具找到題名相似的紀錄並顯示通過時，你會如何確認作者、年份、出版來源與 DOI 指向同一作品？"
 ];
 
-const VERDICTS = ["支持", "部分支持", "不支持", "目前無法判定"];
+const VERDICTS = ["支持", "部分支持（需修正）", "不支持", "目前無法判定"];
+
+const BIB_QUESTIONS = [
+  { title: "作品是否存在？", desc: "查無結果時，改用題名、作者、期刊官網與學術資料庫交叉查找。" },
+  { title: "欄位是否指向同一作品？", desc: "作者、題名、年份、卷期頁與 DOI 要逐欄核對；DOI 能解析也不代表全部正確。" },
+  { title: "找到的是哪一個版本？", desc: "預印本與正式出版版本的題名、內容可能不同。" },
+  { title: "內容是否支持主張？", desc: "作品存在、書目正確與支持你的主張，是不能互相取代的判斷。" }
+];
+
+const EVIDENCE_CARDS = [
+  { card: "A：模型重測", who: "Queen 與 Zou（2026，網頁研究報告）重測既有研究的指定任務；引文案例沿用 42 個主題的提示，比較不同模型。", can: "部分新模型在這組提示下減少捏造文獻；不能推論所有生成任務與所有模型已無引用錯誤。" },
+  { card: "B：教育主題短文", who: "Spennemann（2026）以 2026 年 3–4 月的模型版本生成 110 篇教育資料化與學校治理主題短文，檢視 1,098 筆引文。", can: "29.8% 完全虛構，另有 29% 部分虛構；這是特定主題與版本的結果，不能直接與 A 卡的不同模型、提示及錯誤分類相減比較。" },
+  { card: "C：出版紀錄稽核", who: "Topaz 等人（2026）抽樣 50 萬篇 2023 年至 2026 年第一季出版的科學、工程與資訊期刊論文，查核參考文獻。", can: "流程標記 619 篇中的 1,135 筆疑似虛構引文，盲評精確率為 85.8%；查找不到是操作性分類，並非逐筆證明 AI 成因、作者意圖或當前模型能力。" }
+];
+
+const SHELF_FIELDS = [
+  { key: "claim", label: "① 我選的待查主張", rows: 1 },
+  { key: "source", label: "② 來源與節錄位置", rows: 2 },
+  { key: "cond", label: "③ 研究對象、時間、版本與任務", hint: "資料沒有提供的，註明「未確認」", rows: 2 },
+  { key: "verdict", label: "④ 證據標記與理由", hint: "支持／部分支持（需修正）／不支持／目前無法判定；是哪一部分獲得支持？", rows: 3 },
+  { key: "unknown", label: "⑤ 仍未知的部分", rows: 2 },
+  { key: "revised", label: "⑥ 修正後的表述", rows: 3 },
+  { key: "mine", label: "⑦ 遷移到自己的研究", hint: "選一項你正在引用的 AI 能力主張，補記研究首次公開日期、實際測試時間、模型／版本、任務與來源位置，再寫出能保留的主張與下一個回查點", rows: 4 }
+];
+
+const REFERENCES = [
+  { text: "Crossref. (2026, October 9). Resolution report.", url: "https://www.crossref.org/documentation/reports/resolution-report/" },
+  { text: "Jiang, J., Tian, Y., Tong, T., & Westerhoff, P. (2026). Patterns and mitigation of large language models’ hallucinations on environmental regulatory facts. Environmental Science & Technology, 60(46), 33400–33412.", url: "https://doi.org/10.1021/acs.est.6c06286" },
+  { text: "Mirończuk, M. (2026). When disclosure rules are not enough: Authorial warrant and judgment in AI-supported scholarship. Ethics and Information Technology, 28, Article 54.", url: "https://doi.org/10.1007/s10676-026-09928-8" },
+  { text: "Oxford University Press. (2026, September). Disclosing AI use in academic research [Survey report].", url: "https://fdslive.oup.com/www.oup.com/Group_comms/pdf/Disclosing_AI_use_in_academic_research.pdf" },
+  { text: "Queen, O., & Zou, J. (2026, November 2). The shelf life of LLM findings [Web research report].", url: "https://zou-group.github.io/llm-claims-shelf-life/" },
+  { text: "RefCheck. (n.d.). About ref-check.org. Retrieved October 29, 2026.", url: "https://ref-check.org/About" },
+  { text: "Someya Laboratory. (2025). Results 2025. University of Tokyo.", url: "https://www.ntech.t.u-tokyo.ac.jp/results/results_2025/index.html" },
+  { text: "Spennemann, D. H. R. (2026). How unique are hallucinated citations offered by generative artificial intelligence models? Publications, 14(3), Article 38.", url: "https://doi.org/10.3390/publications14030038" },
+  { text: "Topaz, M., Gupta, P., Zhang, Z., & Peltonen, L.-M. (2026). Evaluation of possibly fabricated references in 500,000 science, engineering, and computing papers. Proceedings of the National Academy of Sciences, 123(44), Article e2623869123.", url: "https://doi.org/10.1073/pnas.2623869123" }
+];
 
 const CLAIM_FIELDS = [
   { key: "source", label: "原始來源與查核位置", hint: "作者、題名、頁碼或段落", rows: 2 },
@@ -43,6 +82,8 @@ function App() {
   const set = (key) => (e) => setAnswer({ ...answer, [key]: e.target.value });
   const [claims, setClaims] = useState([emptyClaim(), emptyClaim()]);
   const [changed, setChanged] = useState("");
+  const [extra, setExtra] = useState({});
+  const setX = (key) => (e) => setExtra({ ...extra, [key]: e.target.value });
   const setClaim = (i, key) => (e) => {
     const next = claims.slice();
     next[i] = { ...next[i], [key]: e.target.value };
@@ -64,6 +105,20 @@ function App() {
         <Block title="核心收穫">
           <div className="callout">
             真正值得信任的內容，必須能被追溯、被比對、被放回脈絡，並且由研究者自己承擔最後的使用責任。
+          </div>
+        </Block>
+
+        <Block title="書目查核：分開回答四個問題">
+          <div className="principle-grid">
+            {BIB_QUESTIONS.map((q, i) => (
+              <div className="principle-item" key={i}>
+                <p className="principle-item__title">{q.title}</p>
+                <p className="principle-item__desc">{q.desc}</p>
+              </div>
+            ))}
+          </div>
+          <div className="callout callout--muted" style={{marginTop:14}}>
+            DOI 解析失敗本身不能證明文獻不存在，可能原因包括登錄尚未完成、平台設定或轉址問題、抄錄錯誤。自動查核工具顯示「通過」只能當查找線索，仍要人工逐欄核對；顯示「未找到」也不足以單獨判定文獻虛構。
           </div>
         </Block>
 
@@ -135,11 +190,61 @@ function App() {
           ))}
           <PracticeField
             label="哪一項證據改變了你原本的寫法？"
-            hint="這個決定由誰作出、依據是什麼？"
+            hint="這個決定由誰在何時作出、理由是什麼？你能回到原始來源、重建從證據到主張的推理嗎？不能的話先標為待查"
             rows={3}
             value={changed}
             onChange={(e) => setChanged(e.target.value)}
           />
+        </Block>
+
+        <Block title="案例｜DOI 暫時無法解析，查核工具卻找到相似書目">
+          <p style={{marginBottom:12}}>
+            有一筆 IEEE Open Journal on Immersive Displays 的書目，DOI <code>10.1109/OJID.2025.3567414</code> 在查詢截圖取得時回報查無。自動查核工具 RefCheck 對一篇遠端光體積描記（rPPG）論文顯示 100% 題名相似，列出的卻是另一個 DOI <code>10.1109/OJID.2025.3641884</code>。而東京大學染谷研究室的成果頁，把 <code>10.1109/OJID.2025.3567414</code> 列在另一篇光偵測器論文之下。
+          </p>
+          <PracticeNote />
+          <div style={{marginTop:14}}>
+            <PracticeField label="① 這些資訊能說明什麼？還不能說明什麼？" rows={3} value={extra.doi1 || ""} onChange={setX("doi1")} />
+            <PracticeField label="② 你會並列哪些來源，逐項核對哪些欄位？" rows={3} value={extra.doi2 || ""} onChange={setX("doi2")} />
+            <PracticeField label="③ 在查清之前，這筆引用你怎麼處理？要記下什麼？" hint="例如工具名稱、查詢日期、人工覆核依據" rows={2} value={extra.doi3 || ""} onChange={setX("doi3")} />
+          </div>
+        </Block>
+
+        <Block title="選用練習｜來源是真的，但用錯了（6 分鐘）">
+          <PracticeNote text="情境中的地區、物質、數值與文件均為虛構，並非現行法規" />
+          <div className="callout callout--muted" style={{margin:"14px 0"}}>
+            <p style={{marginBottom:10}}>AI 回答：「甲地自 2025 年起，飲用水中物質 X 的限值是 10 μg/L，因此乙地的灌溉水也應採用 10 μg/L。」</p>
+            <p>資料 A 是甲地飲用水規範，確實列出該限值和生效年份；資料 B 是乙地灌溉水規範的節錄，未列出物質 X。</p>
+          </div>
+          <PracticeField label="① 第一項主張（甲地飲用水限值）：標記證據狀態並指出根據" rows={2} value={extra.law1 || ""} onChange={setX("law1")} />
+          <PracticeField label="② 第二項推論（乙地灌溉水應採相同限值）：標記證據狀態並指出根據" rows={2} value={extra.law2 || ""} onChange={setX("law2")} />
+          <PracticeField label="③ 改寫這個回答" rows={3} value={extra.law3 || ""} onChange={setX("law3")} />
+        </Block>
+
+        <Block title="選用反思活動｜模型改善了，為何仍要查核？（12 分鐘）">
+          <p style={{marginBottom:12}}>先看兩句待查主張，各自分辨哪些是觀察、哪些是額外推論：</p>
+          <ul className="reflection-list" style={{marginBottom:16}}>
+            <li>「新模型已經不會捏造文獻，所以引用不必逐筆查核。」</li>
+            <li>「期刊中的假引文增加，所以新模型一定更差。」</li>
+          </ul>
+          <div className="matrix-scroll" style={{marginBottom:12}}>
+            <table className="check-table" style={{marginBottom:0}}>
+              <thead><tr><th>證據卡</th><th>研究對象與條件</th><th>能支持的觀察及限制</th></tr></thead>
+              <tbody>
+                {EVIDENCE_CARDS.map((c, i) => (
+                  <tr key={i}><td style={{fontWeight:700}}>{c.card}</td><td>{c.who}</td><td>{c.can}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="hint" style={{marginBottom:16}}>
+            兩人一組比較三張卡：分母是什麼？測量的是模型輸出，還是已出版論文？出版日期是否等於生成日期？不要把不同百分比畫在同一張比較圖，也不要認定較新的研究比較可信。原文連結見頁尾參考資料。
+          </p>
+          <PracticeNote />
+          <div style={{marginTop:14}}>
+            {SHELF_FIELDS.map((f) => (
+              <PracticeField key={f.key} label={f.label} hint={f.hint} rows={f.rows} value={extra[f.key] || ""} onChange={setX(f.key)} />
+            ))}
+          </div>
         </Block>
 
         <Block title="討論／反思題">
@@ -148,7 +253,11 @@ function App() {
 
         <Block title="參考資料">
           <div className="citation-box">
-            Oxford University Press. (2026, September). <em>Disclosing AI use in academic research: Survey findings</em> [Survey report].
+            {REFERENCES.map((r, i) => (
+              <p key={i} style={{marginBottom:8}}>
+                {r.text} <a href={r.url} target="_blank" rel="noopener" style={{color:"var(--ink)",wordBreak:"break-all"}}>{r.url}</a>
+              </p>
+            ))}
           </div>
         </Block>
 
