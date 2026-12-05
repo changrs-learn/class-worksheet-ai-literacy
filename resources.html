@@ -113,6 +113,13 @@ const LAYERS = [
       },
       {
         meta: "校級研究支援｜臺大圖書館",
+        title: "HELP 頻道 AI 素養主題影片清單",
+        desc: "配合 HELP 講堂 AI 素養系列講義的課堂錄影，以及其他相關主題短影片。適合用於 AI 資訊素養、資訊查核、學術引用與研究使用支援。",
+        url: "https://www.youtube.com/playlist?list=PLXmnWYh40hi0HVL0_N-vl6k-0pg706YAt",
+        linkText: "YouTube 播放清單：AI 素養主題影片"
+      },
+      {
+        meta: "校級研究支援｜臺大圖書館",
         title: "如何引用 ChatGPT 生成內容？",
         desc: "整理 APA、MLA、Chicago 等 AI 引用方式，以及出版社政策；提醒使用者查核 AI 內容、揭露使用、保留紀錄及確認教師或出版社最新規範。頁面最近更新至 2026/6/8。",
         url: "https://tul.blog.ntu.edu.tw/archives/32789",
@@ -219,9 +226,17 @@ function App() {
               </div>
             ))}
           </div>
-          <p className="hint" style={{marginTop:14}}>
-            以下五層，就是把第 1–4 步「課程 → 系所／學院 → 學校 → 期刊／出版社」換成臺大實際案例；第 5 步（直接詢問）沒有現成頁面可查，遇到查不到的情況就是問人的時機。
-          </p>
+          <a href="assets/resources-policy-ladder.webp" target="_blank" rel="noopener">
+            <img
+              src="assets/resources-policy-ladder.webp"
+              alt="政策查找階梯示意圖：由近到遠依序查找 1 課程／作業、2 系所／學院、3 學校、4 期刊／出版社、5 詢問與留存；先查近端規範，再回到正式來源"
+              width="1672" height="941"
+              style={{display:"block",width:"100%",height:"auto",marginTop:14,borderRadius:8}}
+            />
+          </a>
+          <div className="callout callout--muted" style={{marginTop:12}}>
+            這個階梯用來查找任務與出版規範，不是法律授權的上下層級。課程允許使用 AI 或期刊接受揭露，都不代表權利人已同意上傳、改作或公開；權利問題須另查適用法規、主管機關說明、素材授權、資料庫契約與服務條款。
+          </div>
         </Block>
 
         <Block title="NTU AI-in-Sight">
