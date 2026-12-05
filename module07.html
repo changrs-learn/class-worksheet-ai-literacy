@@ -19,20 +19,25 @@ const { SiteHeader, SiteFooter, ModuleHero, Block, ReflectionQuestions, Practice
 const GOALS = [
   "說明負責任研究在 AI 時代的意義，理解使用 AI 不等於免除研究責任",
   "辨認研究中的誠實、審慎、可追溯與主體性四個核心原則",
-  "將研究責任落實到資料選擇、內容判斷、驗證與引用等具體行動",
-  "分辨引用、AI 使用揭露、對話紀錄保存與原始來源查核的不同功能",
+  "將研究責任落實到資料選擇、內容判斷、查核驗證、引用、使用揭露、歷程紀錄等具體行動",
+  "分辨原始來源查核、引用、AI 使用揭露與對話紀錄保存的不同功能",
   "能由下而上依序查找課程、系所、學校、期刊與出版社的 AI 政策，判斷揭露位置與適用範圍",
   "初步辨識投稿審查保密、學術倫理、著作權、圖像權利與文字探勘 API 授權風險",
-  "能以工具層、內容層與研究層分析 AI 使用情境，並以 ROBOT test 檢視 AI 生成內容",
+  "能以工具層、內容層與研究層分析 AI 使用情境，並以 ROBOT 評估檢核（ROBOT test）的輸出評估改編版檢視 AI 生成內容",
   "分辨作者資格、CRediT 人類貢獻聲明與 AI 使用揭露的不同功能",
-  "建立可持續的負責任 AI 使用態度"
+  "建立可持續的負責任 AI 使用態度",
+  "以出版政策案例區分透明性與課責性，說明揭露資訊、查核理由與修正行動各自的作用",
+  "區分出版署名、著作權保護、權利歸屬及利用他人內容的依據，並以紀錄支持權利與安全判斷"
 ];
 
 const QUESTIONS = [
   "如果 AI 幫你完成了一部分研究工作，最後誰要負責？",
   "你認為「誠實使用 AI」最重要的是什麼？",
   "ROBOT test 五個面向中，哪一項最容易被漂亮、流暢的文字掩蓋？",
-  "評估一個 AI 工具，和評估它生成的某一段內容，有哪些不同？"
+  "評估一個 AI 工具，和評估它生成的某一段內容，有哪些不同？",
+  "你符合論文署名資格，是否代表擁有論文中每一張圖的著作財產權？你會分別查什麼？",
+  "如果成果沒有可辨識的人類創作，為何仍不能直接推論任何人皆可任意利用？",
+  "你如何在讓 AI 使用可追溯的同時，保護第三方素材、研究機密與個人資料？"
 ];
 
 const PRINCIPLES = [
@@ -52,55 +57,22 @@ const ROBOT_LETTERS = [
 
 const ROBOT_VERSIONS = [
   { code: "R", oldName: "Reliability｜可靠性", oldDesc: "關於這個工具的資訊是否可信？", newName: "Reliability｜可靠性", newDesc: "這段內容的說法能否被獨立驗證？" },
-  { code: "O", oldName: "Objectivity｜客觀性", oldDesc: "為什麼要使用或介紹這項 AI？", newName: "Origin｜來源", newDesc: "這段內容混合了哪些來源？來源是否可辨識？" },
+  { code: "O", oldName: "Objective｜目的", oldDesc: "為什麼要使用或介紹這項 AI？", newName: "Origin｜來源", newDesc: "這段內容混合了哪些來源？來源是否可辨識？" },
   { code: "B", oldName: "Bias｜偏誤", oldDesc: "這項技術可能帶來哪些偏誤與倫理問題？", newName: "Bias｜偏誤", newDesc: "哪些觀點被放大、哪些觀點缺席？" },
   { code: "O", oldName: "Ownership｜所有權", oldDesc: "誰開發、擁有並負責這項 AI？", newName: "Objectivity｜客觀性", newDesc: "AI 是否把爭議說成共識、把意見寫成事實？" },
   { code: "T", oldName: "Type｜類型", oldDesc: "這是什麼類型、階段的 AI，需要多少人為介入？", newName: "Timeliness｜時效性", newDesc: "內容是否可能受知識截止日或最新進展影響？" }
 ];
 
 const PUBLISHER_POLICIES = [
-  {
-    name: "Science Partner Journals／Research 作者指南",
-    nature: "期刊投稿政策",
-    require: "AI 不具作者資格；作者須在投稿文件與致謝等適當位置說明使用",
-    tip: "同一出版社的不同期刊仍可能有不同揭露位置"
-  },
-  {
-    name: "Elsevier 期刊生成式 AI 政策",
-    nature: "出版社與期刊作者／審查政策",
-    require: "揭露工具與用途；作者查核輸出並承擔全文責任；審查內容須保密",
-    tip: "作者、編輯、審查者與圖像使用規則要分開看"
-  },
-  {
-    name: "Wiley AI guidelines for researchers",
-    nature: "出版社研究作者、編輯與審查者指南",
-    require: "依使用情境在致謝、方法或圖說揭露，並保護智財、隱私與授權",
-    tip: "揭露是透明與可重現的一部分，不是單純懲罰措施"
-  },
-  {
-    name: "Springer Nature AI guidance",
-    nature: "出版社研究社群政策",
-    require: "2026 年 9 月更新，新增 Green–Amber–Red 風險評估框架，協助依 AI 對研究判斷的影響程度分級；目前官方指南未要求作者在稿件中填報或標示風險等級，仍須依具體使用情形與目標期刊規範處理揭露、查核、保密與圖像限制",
-    tip: "「已揭露」不代表任何圖像或資料使用都被允許"
-  },
-  {
-    name: "Oxford Journals AI use and disclosure policy",
-    nature: "出版實務政策與投稿流程",
-    require: "需同時寫在投稿 Cover Letter＋論文 Acknowledgements；若 AI 是研究方法的一部分，可能還須寫進 Methodology。第一次投稿就要揭露，修稿時若 AI 使用有變也要更新。內容包括工具名稱與版本、使用方式、作者如何指揮與查核",
-    tip: "學位論文或課程也可以借鏡其「可追溯欄位」設計；實際表單與位置仍須查目標期刊規範"
-  },
-  {
-    name: "Cambridge University Press AI authorship policy",
-    nature: "出版倫理與作者責任政策",
-    require: "AI 不具作者資格；AI 使用須說明；作者對準確性、完整性與原創性負責",
-    tip: "把 AI 當成工具不會轉移作者責任"
-  },
-  {
-    name: "《教育資料與圖書館學》生成式 AI 誠信原則",
-    nature: "期刊制度實例與 AIxCRediT 表單",
-    require: "一般揭露統一放在稿件末尾的 Acknowledgment and Declaration；若 AI 實質影響研究設計、資料處理或方法程序，還須在 Research Method 中說明，並提交 AIxCRediT Statement 表單",
-    tip: "國內期刊也有自己的明文規範，不能只套用國外格式"
-  }
+  { name: "IEEE（含 IEEE Access）", nature: "出版機構政策與期刊投稿指引", require: "一般政策要求在致謝說明所用系統、涉及段落及使用程度；IEEE Access 另要求涉及 AI 生成文字的段落引用所用系統", tip: "單一期刊的格式不能當成所有 IEEE 出版品的做法" },
+  { name: "Elsevier 期刊生成式 AI 政策", nature: "出版社與期刊作者政策", require: "在參考文獻前加入獨立 AI 使用聲明，交代工具、用途、人工覆核及作者責任；用於研究方法或資料分析時須在 Methods 描述", tip: "只寫致謝不能取代指定聲明或方法資訊" },
+  { name: "Wiley AI guidelines for researchers", nature: "出版社研究作者指引", require: "實質撰稿、編修、翻譯或重組論證的協助在致謝揭露；研究方法相關使用寫入方法；允許使用的視覺內容在圖說交代", tip: "揭露位置隨用途分配" },
+  { name: "Oxford Journals AI use and disclosure policy", nature: "出版實務政策與投稿流程", require: "須揭露的使用同時寫在投稿信（Cover Letter）及稿件致謝，首次投稿時提交並隨修訂更新；AI 是研究方法重要部分時可能另需補充方法說明", tip: "個別期刊指引有差異時，依該刊要求辦理" },
+  { name: "Cambridge University Press（以 Cambridge Materials Circularity 為例）", nature: "期刊作者指引", require: "文字生成與翻譯等協助例如寫在致謝或註腳；資料蒐集／分析寫在方法；視覺內容寫在圖說；須交代工具、版本、用途", tip: "不能據此斷言每本期刊都只用註腳即可" },
+  { name: "Science Partner Journals／Research 作者指南", nature: "期刊投稿政策", require: "AI 不具作者資格；作者須在投稿文件與致謝等適當位置說明使用", tip: "同一出版社的不同期刊仍可能有不同揭露位置" },
+  { name: "Springer Nature AI guidance", nature: "出版社研究社群政策", require: "依綠／黃／紅評估使用對研究判斷的影響與風險，要求人類維持責任、查核與透明；官方頁未要求作者在稿件中填報風險等級；審查者可在安全或機構核准工具中有限度使用 AI，但不得取代專業判斷且須保密", tip: "風險框架是判斷輔助，不等同投稿表單或通用准許" },
+  { name: "PLOS AI Tools and Technologies policy", nature: "適用 PLOS 各期刊（除非另有註明）的作者、編輯與審查政策", require: "用 AI 生成／修訂投稿內容或支援研究時須揭露並說明如何驗證；純拼字、文法、清晰度修訂通常免揭露；程式碼生成須揭露；未發表稿件不得上傳給 AI 摘要或評估", tip: "仍應檢查目標期刊例外與最新頁面" },
+  { name: "《教育資料與圖書館學》生成式 AI 誠信原則", nature: "期刊制度實例與 AIxCRediT 表單", require: "一般揭露放在稿件末尾的 Acknowledgment and Declaration；若 AI 實質影響研究設計、資料或方法，還須在 Research Method 說明，並提交 AIxCRediT Statement 表單", tip: "國內期刊也有自己的明文規範，不能只套用國外格式" }
 ];
 
 const USER_LITERACY = [
@@ -163,16 +135,83 @@ const emptyExtension = () => ({ policy: "", credit: "", aidat: "", level: "", im
 const DECISION_CARD = [
   "我使用了哪一個 AI 工具、哪個版本、在何時使用？",
   "AI 參與的是發想、搜尋、整理、翻譯、寫作、資料分析、圖像或其他工作？",
-  "哪些 AI 產出真正進入了研究成果？哪些被查核後捨棄？",
+  "輸入的文字、資料或圖像來自哪裡？我有何上傳、改作與公開利用依據？",
+  "哪些 AI 產出進入了成果、哪些被捨棄？哪些具體表達由我創作？有何原始素材、修改版本與取捨紀錄支持？",
   "我查了哪些課程、系所、學校、期刊或出版社規範？它們要求在哪裡揭露？",
-  "我如何回到原始來源、資料或圖像權利人進行確認？",
-  "我會把揭露、引用、對話紀錄與授權證據放在哪裡保存？"
+  "我如何回到原始來源與權利依據查核？是否涉及職務、合作或委託創作約定？哪些問題仍待確認？",
+  "我會如何保存引文、揭露、版本、對話及授權證據？誰可存取、哪些可以公開，如何備份並避免洩露敏感資料？"
+];
+
+const AUTHORSHIP = [
+  { title: "作者資格", desc: "署名連結人類的實質貢獻、最終核准，以及對準確性、完整性與原創性的責任。AI 產出再多，也不會因此取得作者資格。" },
+  { title: "工具引用", desc: "有些政策要求引用所用的 AI 系統。這是交代系統使用，不是授予作者身分，也不能取代支持主張的原始文獻。" },
+  { title: "使用揭露", desc: "依用途與目標規範，在投稿信、致謝、獨立聲明、方法或圖說等位置交代 AI 如何參與。" },
+  { title: "透明性 Transparency", desc: "回答「AI 在哪裡、如何參與，哪些資訊需要讓誰知道」。不代表完整對話都要公開。" },
+  { title: "課責性 Accountability", desc: "回答「誰能提出理由、接受查核，並在需要時修正」。不只是寫一句作者負責。" }
+];
+
+const SECURITY = [
+  { title: "機密性", desc: "誰可以看見、接收或轉送資料？例如訪談逐字稿不應上傳到未經核准的外部服務。" },
+  { title: "完整性", desc: "資料與紀錄的修改是否適當、可追溯？例如 AI 整理表格時不應覆寫原始值而沒有留底。" },
+  { title: "可用性", desc: "需要時能否取得並使用資料？例如批次整理檔案前先備份，避免必要附件被刪除。" },
+  { title: "資料最小化", desc: "只提供任務必要的內容。能閱讀或下載，不代表能交給外部 AI；去識別化後仍要檢查能否被拼合辨識。" },
+  { title: "提示詞注入", desc: "網頁、論文、郵件或附件裡可能藏有要求 AI 改變任務的文字。要分清「資料在說什麼」和「資料要求 AI 做什麼」。" },
+  { title: "最小權限與人工把關", desc: "寄送、公開分享、覆寫、刪除或變更權限前，由本人確認對象、內容與後果；任務結束後移除不再需要的授權。" },
+  { title: "出事時的處理", desc: "先停止自動操作、限制分享或撤銷連接、保存必要紀錄，再依機構流程通報；刪除對話不代表外洩已消除。" }
+];
+
+const SECURITY_QUESTIONS = [
+  "這份資料可以交出去嗎？依據是什麼？",
+  "工具能看到多少？",
+  "它能代我做什麼？哪裡要有人工檢查點？",
+  "發生問題時，我能否停止並復原？向誰求助？"
+];
+
+const COPYRIGHT_PATHS = [
+  { path: "自身成果是否受保護", ask: "哪些具體表達由我創作？哪些由 AI 生成？我的修改、選擇或編排有何創作性？", keep: "原創草稿、本人素材、AI 原始輸出、修改前後版本及取捨說明" },
+  { path: "受保護部分的權利歸屬", ask: "是否屬職務創作或出資聘請？有沒有關於著作人、財產權、讓與或授權的約定？", keep: "合作／僱傭／委託契約與具體權利範圍" },
+  { path: "輸入端的他人權利", ask: "上傳、翻譯、改作或讓外部服務處理這份素材，有何合法利用依據？", keep: "素材來源、授權條件、資料庫契約、適用例外與使用情境" },
+  { path: "輸出端的他人權利", ask: "是否重現他人受保護的表達？公開、投稿或再利用是否超出權利範圍？", keep: "原素材與輸出的比對、授權查核、公開方式與人工決策紀錄" }
+];
+
+const RIGHTS_FIELDS = [
+  { key: "mark", label: "① 標記輸入素材、人類具體創作、AI 輸出與公開方式", rows: 3 },
+  { key: "basis", label: "② 已確認的依據與仍待確認的事項", rows: 3 },
+  { key: "fix", label: "③ 一項修正方案與理由", rows: 3 },
+  { key: "ask", label: "④ 期刊接受揭露，是否代表圖片權利人同意？自己的圖說可能受保護，能解決原圖問題嗎？公開完整對話會不會洩露受限制素材？", rows: 3 }
+];
+
+const CLOSING_FIELDS = [
+  { key: "claim", label: "① 重寫「AI 作物病害辨識的高準確率，代表可以直接用於田間」", hint: "保留適用限制，指出原文位置與依據", rows: 3 },
+  { key: "use", label: "② 一段 AI 使用說明", rows: 3 },
+  { key: "who", label: "③ 最後由誰核准、採納或拒絕了哪些建議？出錯時如何修正？", rows: 2 },
+  { key: "change", label: "④ 和 Module 00 的初答相比，我改變了什麼？", rows: 2 }
+];
+
+const REFERENCES = [
+  ["Elsevier. (2026, June). Generative AI policies for journals.", "https://www.elsevier.com/about/policies-and-standards/generative-ai-policies-for-journals"],
+  ["Hervieux, S., & Wheatley, A. (2020, March 11). The ROBOT test.", "https://thelibrairy.wordpress.com/2020/03/11/the-robot-test/"],
+  ["IEEE Access. (n.d.). Submission guidelines.", "https://ieeeaccess.ieee.org/authors/submission-guidelines/"],
+  ["Millet, B. (2025, October 9). The R.O.B.O.T. test: A framework for evaluating AI-generated information.", "https://www.dataedgepro.net/the-robot-test"],
+  ["National Institute of Standards and Technology. (n.d.). Information security.", "https://csrc.nist.gov/glossary/term/information_security"],
+  ["OWASP Foundation. (2026a). LLM01:2026 prompt injection.", "https://genai.owasp.org/llm2026/llm012026-prompt-injection/"],
+  ["OWASP Foundation. (2026b). LLM02:2026 sensitive information disclosure.", "https://genai.owasp.org/llm2026/llm022026-sensitive-information-disclosure/"],
+  ["OWASP Foundation. (2026c). LLM03:2026 excessive agency.", "https://genai.owasp.org/llm2026/llm032026-excessive-agency/"],
+  ["Oxford University Press. (2026a, July 13). Policy on AI use & disclosure for Oxford Journals authors.", "https://academic.oup.com/pages/for-authors/journals/preparing-and-submitting-your-manuscript/ai-principles-for-oxford-journals/policy-on-ai-use-and-disclosure-for-oxford-journals-authors"],
+  ["Public Library of Science. (n.d.). Ethical publishing practice.", "https://journals.plos.org/plosone/s/ethical-publishing-practice"],
+  ["Springer Nature. (2026). AI guidance for researchers, editors, reviewers.", "https://group.springernature.com/gp/group/ai/ai-guidance-for-researchers-editors-reviewers"],
+  ["Wiley. (n.d.). Using AI tools in your research.", "https://www.wiley.com/publishing/article/ai-guidelines"],
+  ["經濟部智慧財產局. (2026a, April 27). 電子郵件 1150427 [AI 改作他人著作與生成成果保護說明].", "https://www.tipo.gov.tw/tw/copyright/692-86740.html"],
+  ["經濟部智慧財產局. (2026c, July 24). 電子郵件 1150724 [AI 簡報、人類創意與職務著作歸屬說明].", "https://www.tipo.gov.tw/tw/copyright/692-93359.html"],
+  ["經濟部智慧財產局. (2026d, October 28). 電子郵件 1151028 [投稿授權、註明出處與 AI 成果保護說明].", "https://www.tipo.gov.tw/tw/copyright/692-99917.html"]
 ];
 
 function App() {
+  const [extra, setExtra] = useState({});
+  const setX = (key) => (e) => setExtra({ ...extra, [key]: e.target.value });
   const [robot, setRobot] = useState(["", "", "", "", ""]);
   const [robotImpact, setRobotImpact] = useState("");
-  const [card, setCard] = useState(["", "", "", "", "", ""]);
+  const [card, setCard] = useState(["", "", "", "", "", "", ""]);
   const [ext, setExt] = useState(emptyExtension());
   const setExtField = (key) => (e) => setExt({ ...ext, [key]: e.target.value });
 
@@ -208,6 +247,22 @@ function App() {
               </div>
             ))}
           </div>
+        </Block>
+
+        <Block title="作者資格：署名連結的是可承擔的責任">
+          <div className="principle-grid">
+            {AUTHORSHIP.map((c, i) => (
+              <div className="principle-item" key={i}>
+                <p className="principle-item__title">{c.title}</p>
+                <p className="principle-item__desc">{c.desc}</p>
+              </div>
+            ))}
+          </div>
+          <div className="callout callout--muted" style={{marginTop:14,marginBottom:16}}>
+            透明與課責互相支援，但不能彼此取代：充分揭露不能證明內容正確；完成查核也不能取代政策要求的揭露；揭露更不能讓原本禁止的使用變成合規。
+          </div>
+          <PracticeField label="情境：你請 AI 翻譯討論段落，另請它產生分析程式，最後自己核對修改。選一個目標刊物，兩種用途要在哪裡揭露、寫什麼？" hint="各家做法可參考本頁下方的政策比較表" rows={3} value={extra.au1 || ""} onChange={setX("au1")} />
+          <PracticeField label="聲明寫清楚了，但作者說不出程式如何分析資料，足夠嗎？反過來，程式檢查過了卻漏掉規定的揭露，又缺什麼？" rows={3} value={extra.au2 || ""} onChange={setX("au2")} />
         </Block>
 
         <Block title="研究者作為 AI 服務使用者：資料、版本與作者責任">
@@ -263,23 +318,67 @@ function App() {
           </div>
         </Block>
 
+        <Block title="AI 與資訊安全">
+          <div className="principle-grid">
+            {SECURITY.map((c, i) => (
+              <div className="principle-item" key={i}>
+                <p className="principle-item__title">{c.title}</p>
+                <p className="principle-item__desc">{c.desc}</p>
+              </div>
+            ))}
+          </div>
+          <p style={{fontWeight:600,fontSize:15,margin:"18px 0 8px"}}>選一項正在使用 AI 的研究任務，回答四個安全問題：</p>
+          {SECURITY_QUESTIONS.map((q, i) => (
+            <PracticeField key={i} label={(i + 1) + "．" + q} rows={2} value={extra["sec" + i] || ""} onChange={setX("sec" + i)} />
+          ))}
+        </Block>
+
+        <Block title="著作權：自身成果與他人權利要分開判斷">
+          <div className="matrix-scroll">
+            <table className="check-table" style={{marginBottom:0}}>
+              <thead><tr><th>判斷路徑</th><th>要問的問題</th><th>可以保留的依據</th></tr></thead>
+              <tbody>
+                {COPYRIGHT_PATHS.map((c, i) => (
+                  <tr key={i}><td style={{fontWeight:700}}>{c.path}</td><td>{c.ask}</td><td>{c.keep}</td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="callout callout--muted" style={{marginTop:14}}>
+            依經濟部智慧財產局說明，完全由 AI 獨立生成、沒有人類實際創意投入的成果無法享有著作權。「研究用途」「非營利」或「已標來源」不等於合理使用；能合法存取資料庫，也不代表可以自動下載、文字探勘或把內容輸入 AI。這是教學用的檢查架構，不是法律意見；有疑義時，列出素材、行為與用途，向圖書館、智財或法務單位詢問。
+          </div>
+        </Block>
+
         <Block title="核心收穫">
           <div className="callout">
             <p style={{marginBottom:10}}>
               負責任的研究，不是把 AI 排除在外，而是在使用 AI 之後，仍然願意對研究內容、資料來源、解讀方式與最終結果承擔責任。
             </p>
             <p>
-              Module 03 回答「AI 在哪個研究節點介入、何時需要人在迴路接手」；Module 07 再回答「哪些人類作者承擔哪些研究貢獻、AI 的協助類型與參與程度如何揭露」。兩者合在一起，AI 使用才會成為可查核、可說明、可負責的研究紀錄。
+              Module 03 回答「AI 在哪個研究節點介入、何時需要 HITL（由人參與判斷與把關）接手」；Module 07 再回答「哪些人類作者承擔哪些研究貢獻、AI 的協助類型與參與程度如何揭露」。兩者合在一起，AI 使用才會成為可查核、可說明、可負責的研究紀錄。
             </p>
+          </div>
+          <h3 style={{fontSize:15,margin:"22px 0 10px"}}>研究者的 AI 使用責任架構</h3>
+          <a href="assets/module07-ai-responsibility.png" target="_blank" rel="noopener">
+            <img
+              src="assets/module07-ai-responsibility.png"
+              alt="研究者的 AI 使用責任架構：透明性與課責性支撐查證、引文、揭露、紀錄四項互相回查的工作；著作權與利用依據、資訊安全兩個面向貫穿全程；最後由人類作者持續承擔說明依據、採納或拒絕、接受查核與修正錯誤"
+              width="1800" height="1400"
+              style={{display:"block",width:"100%",height:"auto"}}
+            />
+          </a>
+          <p className="hint" style={{margin:"8px 0 12px"}}>點圖片可開啟大圖。四項工作互相支援，不是做完一次就結束的線性流程。</p>
+          <div className="callout">
+            <strong>一句可實踐的承諾：</strong>我能說明依據、交代 AI 參與、保護資料與他人權利，並由人類作者決定採納、回應質疑與修正錯誤。
           </div>
         </Block>
 
         <Block title="練習一｜ROBOT test 小測驗">
           <div className="callout callout--muted" style={{marginBottom:20}}>
             <p style={{marginBottom:10}}>
-              <strong>ROBOT test 有新舊兩個版本，字母拼法一樣，但評估對象不同：</strong>原始版由 Hervieux 與 Wheatley 於 2020 年提出，用來評估「要不要使用這個 AI 工具」；
-              但生成式 AI 普及後，同一個工具每次產出的內容都可能不一樣，只評估工具已經不夠，因此 2025 年出現了轉向評估「這段 AI 產出的內容能不能用」的新版（Data Edge Pro, 2025）。
-              R 和 B 兩個字母意思接近，但 O 和 T 的意思改變了——下面練習用的是<strong>新版（評估內容）</strong>，跟 Module 07 的學習目標「以 ROBOT test 檢視 AI 生成內容」對應。
+              <strong>ROBOT test 有原始版和改編版，字母拼法一樣，但評估對象不同：</strong>原始版由 Hervieux 與 Wheatley 於 2020 年提出，用來評估「要不要使用這個 AI 工具」；
+              2025 年 Millet 另提出面向「AI 生成內容」的輸出評估改編版。它是不同作者依不同需求做的獨立更新，不是原作者的正式修訂，也不取代原始版。
+              下面練習用的是<strong>輸出評估改編版</strong>。通過檢視不代表內容正確或使用合規，仍要回到原始來源查核。
             </p>
             <div className="matrix-scroll">
               <table className="matrix-table">
@@ -287,7 +386,7 @@ function App() {
                   <tr>
                     <th></th>
                     <th>原始版（2020）｜評估 AI 工具</th>
-                    <th>新版（2025）｜評估 AI 生成內容</th>
+                    <th>輸出評估改編版（2025）｜評估 AI 生成內容</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -304,7 +403,7 @@ function App() {
           </div>
 
           <PracticeNote text="練習用，僅供自我檢視，不會送出或儲存" />
-          <p className="hint" style={{marginBottom:14}}>請先讀下面這段「AI 生成的文獻摘要示例」，再依新版 R-O-B-O-T 五個面向逐一檢視，寫下你的判斷。</p>
+          <p className="hint" style={{marginBottom:14}}>請先讀下面這段「AI 生成的文獻摘要示例」，再依輸出評估改編版的 R-O-B-O-T 五個面向逐一檢視，寫下你的判斷。</p>
 
           <div className="callout callout--muted" style={{marginBottom:20}}>
             <p style={{fontWeight:600,marginBottom:8,color:"var(--text)"}}>練習用示例（虛構文字，非真實文獻摘要）</p>
@@ -329,7 +428,7 @@ function App() {
           />
         </Block>
 
-        <Block title="練習二｜AI 揭露決策卡（六格）">
+        <Block title="練習二｜AI 揭露決策卡（七格）">
           <PracticeNote text="請選一個你正在進行的研究報告、專題或學位論文來練習填寫" />
           <div className="module-grid" style={{padding:0,margin:0,marginTop:14}}>
             {DECISION_CARD.map((q, i) => (
@@ -341,7 +440,7 @@ function App() {
             ))}
           </div>
           <div className="callout callout--muted" style={{marginTop:16}}>
-            第 4 格提到「查了哪些課程、系所、學校、期刊或出版社規範」——如果你是臺大學生，可以參考
+            第 5 格提到「查了哪些課程、系所、學校、期刊或出版社規範」——如果你是臺大學生，可以參考
             <a href="resources.html" style={{color:"var(--ink)",fontWeight:600}}> 臺大 AI 政策速查表 →</a>，
             裡面整理了校級研究誠信、校級教學框架、院系所自訂規範、學術出版倫理與圖書館引用支援共五層的實際案例與連結。
           </div>
@@ -361,7 +460,7 @@ function App() {
         </Block>
 
         <Block title="練習三｜AIxCRediT 延伸卡">
-          <PracticeNote text="接續練習二的六格決策卡，適合正在寫論文或準備投稿的同學" />
+          <PracticeNote text="接續練習二的七格決策卡，適合正在寫論文或準備投稿的同學" />
           <p className="hint" style={{margin:"12px 0 14px"}}>
             《教育資料與圖書館學》（JoEMLS）要求作者提交 AIxCRediT Statement 表單，把三件事分開說明：用 <strong>CRediT</strong> 交代每位人類作者的研究貢獻，用 <strong>AIDAT</strong> 交代 AI 協助的類型，再用 <strong>L0–L4</strong> 呈現作者監督、查核與修訂的深度。這是該刊的制度實例，不是所有期刊的通用格式，但它說明了為什麼「AI 沒有列為作者」不等於「不需要揭露 AI 使用」。
           </p>
@@ -400,6 +499,25 @@ function App() {
           </div>
         </Block>
 
+        <Block title="練習四｜權利與責任整合（工作坊版，8–10 分鐘）">
+          <PracticeNote text="假設情境；不需要裁判是否侵權，重點是分開說明依據、限制與後續行動" />
+          <div className="callout callout--muted" style={{margin:"14px 0"}}>
+            研究生把論文中的第三方圖片交給外部 AI 改畫為海報，自行撰寫圖說、調整編排，完成 AI 使用揭露後準備公開上網。
+          </div>
+          {RIGHTS_FIELDS.map((f) => (
+            <PracticeField key={f.key} label={f.label} rows={f.rows} value={extra["r_" + f.key] || ""} onChange={setX("r_" + f.key)} />
+          ))}
+        </Block>
+
+        <Block title="全課收束｜回到開場的那句話">
+          <PracticeNote text="拿出你在 Module 00 留下的初答；本頁不會儲存內容" />
+          <div style={{marginTop:14}}>
+            {CLOSING_FIELDS.map((f) => (
+              <PracticeField key={f.key} label={f.label} hint={f.hint} rows={f.rows} value={extra["c_" + f.key] || ""} onChange={setX("c_" + f.key)} />
+            ))}
+          </div>
+        </Block>
+
         <Block title="延伸參考｜出版社 AI 揭露政策比較">
           <p className="hint" style={{marginBottom:14}}>
             投稿前政策差異本身就是重點：不是哪一家最嚴格，而是各家如何界定作者責任、揭露位置與查核要求。下表是教學用的政策識讀表，不是完整政策轉錄，實際投稿仍須查目標期刊最新規定。
@@ -427,12 +545,22 @@ function App() {
             </table>
           </div>
           <div className="citation-box" style={{marginTop:14}}>
-            出版社與期刊的 AI 政策更新速度很快，內容常在數月內修訂。上表僅為教學用的整理時點快照，正式投稿或引用前，務必回到該出版社／期刊當下的官方頁面，以其最新公告的原文為準。
+            出版社與期刊的 AI 政策更新速度很快，內容常在數月內修訂。上表僅為教學用的整理時點快照（IEEE、Elsevier、Wiley、OUP、Cambridge、Springer Nature 與《教育資料與圖書館學》依 2026 年 12 月 5 日查核；Science Partner Journals 與 PLOS 為 2026 年 10 月 29 日查核範圍），正式投稿或引用前，務必回到該出版社／期刊當下的官方頁面，以其最新公告的原文為準。
           </div>
         </Block>
 
         <Block title="討論／反思題">
           <ReflectionQuestions questions={QUESTIONS} />
+        </Block>
+
+        <Block title="參考資料">
+          <div className="citation-box">
+            {REFERENCES.map((r, i) => (
+              <p key={i} style={{marginBottom:8}}>
+                {r[0]} <a href={r[1]} target="_blank" rel="noopener" style={{color:"var(--ink)",wordBreak:"break-all"}}>{r[1]}</a>
+              </p>
+            ))}
+          </div>
         </Block>
 
         <ModulePager currentId="07" />
