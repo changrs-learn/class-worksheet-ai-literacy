@@ -37,6 +37,42 @@ const FIELD_CHECK_ITEMS = [
   "是否直接連結施藥決策"
 ];
 
+const VOICES = [
+  { title: "原文作者的聲音", desc: "原文作者明確報告的結果。" },
+  { title: "AI 的聲音", desc: "AI 對原文的轉述，可能簡化、遺漏或擴大。" },
+  { title: "我的聲音", desc: "自己準備寫進報告的判斷，要能說明依據。" }
+];
+
+/* 延伸練習的 AI 錯誤摘要與學生任務。講師解析不放進網頁（原始碼是公開的） */
+const ERROR_CASES = [
+  {
+    title: "AI 摘要一",
+    summary: "這篇系統性回顧顯示，全球 AI 精準農業研究主要集中在亞洲，尤其是印度、中國、巴基斯坦與孟加拉。這代表亞洲已經成為作物病害辨識技術的全球研究中心，而美洲與歐洲的相關研究相對缺乏。造成這種分布的原因，可能是亞洲具有較大的農業人口與更迫切的糧食需求，因此研究資源大多投入亞洲作物病害問題。",
+    tasks: [
+      "請抄下摘要中把「本文研究樣本」擴大成「全球研究」的語句。",
+      "回到學生版文本，找出哪些句子只能支持「本文整理到的研究資料分布不平均」，不能直接支持「全球研究集中在亞洲」。",
+      "請把摘要改寫成證據較保守的版本，至少保留：研究範圍是特定的 AI／機器學習作物病害辨識文獻；文章納入或呈現的樣本有亞洲集中現象；不能僅憑這篇回顧推論全球研究全貌。",
+      "列出回到原文 PDF 後需要查核的三項資訊：資料庫、語言與排除條件；地理位置的分類方式；作者對亞洲集中現象的解釋是否只是推測。"
+    ]
+  },
+  {
+    title: "AI 摘要二",
+    summary: "這篇回顧證明，深度學習模型能以很高的準確率辨識作物病害，部分模型甚至超過 99%。因此，農民可以直接把這些模型安裝在手機、無人機或一般農業設備上，用來取代人工巡田與專家判斷。由於卷積神經網路也能配合一般運算設備，研究成果已經具備大規模田間部署的條件，並可直接連結到施藥決策。",
+    tasks: [
+      "請找出摘要中把「測試資料表現良好」直接改寫成「可以在田間使用」的語句。",
+      "從學生版文本找出至少四個可能影響田間表現的條件。",
+      "分開判斷兩個主張：(A) 模型在特定資料集與測試條件下具有高準確率；(B) 模型已能在不同農田環境中穩定辨識病害，並直接觸發施藥決策。哪一個受到文本支持？哪一個仍需要其他證據？",
+      "設計一份「部署前查核清單」，至少包含：外部驗證、跨地區或跨季節測試、誤判與漏判風險、設備與運算成本，以及 AI 結果由誰負責解讀。"
+    ]
+  }
+];
+
+const CLOSING_FIELDS = [
+  "AI 把本文樣本集中改寫成全球研究集中時，擴大了……",
+  "AI 把高準確率改寫成可直接部署時，跳過了……",
+  "一段文字即使大部分內容都正確，只要改變了證據範圍或結論強度，是否仍算可靠摘要？請用本文的一個例子回答。"
+];
+
 /* ---- 本頁小型共用元件（僅本模組使用，不放進 assets/shared.js） ---- */
 const QNum = ({n}) => <span className="q-badge">{n}</span>;
 
@@ -101,6 +137,8 @@ function App() {
     q18support:"", q18notyet:"", q19:"", q20:""
   });
   const set = (key) => (e) => setF({...f, [key]: e.target.value});
+  const [extra, setExtra] = useState({});
+  const setExtraField = (key) => (e) => setExtra({...extra, [key]: e.target.value});
   const setChoice = (key) => (val) => setF({...f, [key]: val});
   const setQ16 = (i, field) => (e) => {
     const next = f.q16.slice();
@@ -133,6 +171,20 @@ function App() {
             <p>閱讀這篇文章時，請注意作者如何描述研究範圍、資料來源與模型表現。也請思考：文章中的數字可以支持哪些主張？哪些主張還需要其他資料或現場測試才能判斷？</p>
           </div>
           <p className="hint" style={{marginTop:10}}>來源：改寫自 Majdalawieh et al. (2025)，供 Module 05 課堂閱讀練習使用。本文為學生版教學改寫文本，不是原文逐字摘錄。</p>
+        </Block>
+
+        <Block title="閱讀時分清三種聲音">
+          <div className="principle-grid">
+            {VOICES.map((v, i) => (
+              <div className="principle-item" key={i}>
+                <p className="principle-item__title">{v.title}</p>
+                <p className="principle-item__desc">{v.desc}</p>
+              </div>
+            ))}
+          </div>
+          <div className="callout callout--muted" style={{marginTop:14}}>
+            回原文核對時，特別檢查三件事：AI 是否把研究問題寫成結論、是否省略方法與限制、是否把單一樣本或特定情境擴大成一般性說法。如果仍不理解關鍵方法，就先標為「待查」，補讀或請教；流暢的摘要不等於已經理解。
+          </div>
         </Block>
 
         <Block title="第一階段｜先讀">
@@ -277,8 +329,40 @@ function App() {
           <TA n="20" label="下一次閱讀研究文章時，我會保留的查核習慣" rows={3} value={f.q20} onChange={set("q20")} />
         </Block>
 
+        <Block title="延伸練習｜AI 錯誤摘要：從流暢回答回到證據">
+          <PracticeNote text="完成 20 題後再做；以下兩段是刻意設計、含有問題的 AI 摘要" />
+          <p className="hint" style={{margin:"12px 0 18px"}}>
+            這個練習不是找錯字。請先找出可疑語句，再回到上方的案例文本找依據，最後才開啟原文 PDF，確認摘要是否超出案例文本或原文的證據範圍。
+          </p>
+          {ERROR_CASES.map((c, i) => (
+            <div key={i} style={{marginBottom:28}}>
+              <h3 style={{fontSize:15,marginBottom:10}}>{c.title}</h3>
+              <div className="callout callout--muted" style={{marginBottom:16}}>{c.summary}</div>
+              {c.tasks.map((t, j) => (
+                <div key={j} style={{marginBottom:16}}>
+                  <label className="field-label" style={{display:"block",fontWeight:600,fontSize:15,marginBottom:6,lineHeight:1.7}}>{j + 1}．{t}</label>
+                  <textarea rows={3} value={extra["c" + i + "-" + j] || ""} onChange={setExtraField("c" + i + "-" + j)} placeholder="請輸入你的答案..." />
+                </div>
+              ))}
+            </div>
+          ))}
+          <h3 style={{fontSize:15,marginBottom:10}}>課堂收束</h3>
+          {CLOSING_FIELDS.map((t, i) => (
+            <div key={i} style={{marginBottom:16}}>
+              <label className="field-label" style={{display:"block",fontWeight:600,fontSize:15,marginBottom:6,lineHeight:1.7}}>{t}</label>
+              <textarea rows={2} value={extra["end" + i] || ""} onChange={setExtraField("end" + i)} placeholder="請輸入你的答案..." />
+            </div>
+          ))}
+        </Block>
+
         <Block title="延伸討論（選讀）">
           <ReflectionQuestions questions={DISCUSSION_QUESTIONS} />
+        </Block>
+
+        <Block title="參考資料">
+          <div className="citation-box">
+            Majdalawieh, M., Martins, C., Radi, M., Alaraj, M., &amp; Khan, S. (2025). Precision agriculture in the age of AI: A systematic review of machine learning methods for crop disease detection. <em>Smart Agricultural Technology, 12</em>, 101491. <a href="https://doi.org/10.1016/j.atech.2025.101491" target="_blank" rel="noopener" style={{color:"var(--ink)",wordBreak:"break-all"}}>https://doi.org/10.1016/j.atech.2025.101491</a>
+          </div>
         </Block>
 
         <ModulePager currentId="05" />
