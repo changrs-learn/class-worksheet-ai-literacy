@@ -19,7 +19,7 @@ const { SiteHeader, SiteFooter, ModuleHero, Block, ReflectionQuestions, Practice
 const GOALS = [
   "說明研究流程的基本階段，理解 AI 可以介入哪些階段",
   "辨認不同研究階段中 AI 可能提供的協助與主要風險",
-  "運用人在迴路（HITL）觀念，為 AI 輸出設定查證、覆核、紀錄與責任的檢查點"
+  "運用 HITL（由人參與判斷與把關的 AI 流程）概念，為 AI 輸出設定查證、覆核、紀錄與責任的檢查點"
 ];
 
 const QUESTIONS = [
@@ -48,6 +48,20 @@ const PREFLIGHT_EXAMPLES = [
     check: "先查課綱與作業說明，再確認是否要保留歷程、標示 AI 用途，或禁止直接生成答案",
     owner: "學生：負責遵守授課教師規範、說明使用方式，並能解釋自己的成果"
   }
+];
+
+const AGENT_CHECKS = [
+  { title: "允許讀取的資料", desc: "例如只讀取指定的副本、只輸出摘要。" },
+  { title: "禁止的傳送與修改", desc: "例如不得上傳全文、連接帳戶、批次改名或刪除原檔。" },
+  { title: "需要本人先確認的動作", desc: "高影響的動作先停下來，由人覆核後才執行。" },
+  { title: "結束後回頭檢視", desc: "核對輸出內容與檔案變更紀錄，再決定是否採用。" }
+];
+
+const JUDGE_FIELDS = [
+  { key: "plan", label: "① 使用 AI 之前，我的研究問題、初步策略或預期判準", rows: 3 },
+  { key: "use", label: "② AI 協助了哪一個研究節點？", hint: "記下提示、輸出與修改位置；工具或模型名稱、使用日期如實記錄，版本查不到就寫「未提供」", rows: 3 },
+  { key: "check", label: "③ 回到原始來源核對", hint: "AI 的輸出影響了哪些研究主張或決策？由誰查了什麼？", rows: 3 },
+  { key: "decide", label: "④ 接受、修改或拒絕的理由", hint: "憑什麼這樣決定？還有哪些不確定？", rows: 3 }
 ];
 
 const RESEARCH_STAGES = [
@@ -122,6 +136,8 @@ const HITL_PRINCIPLES = [
 function App() {
   const [answer, setAnswer] = useState({ purpose: "", role: "", check: "", owner: "" });
   const set = (key) => (e) => setAnswer({ ...answer, [key]: e.target.value });
+  const [judge, setJudge] = useState({ plan: "", use: "", check: "", decide: "" });
+  const setJudgeField = (key) => (e) => setJudge({ ...judge, [key]: e.target.value });
 
   return (
     <React.Fragment>
@@ -131,11 +147,17 @@ function App() {
           id="03"
           type="內容展示＋練習題"
           title="AI 輔助研究流程"
-          intro="研究是一連串有前後順序的判斷與操作。這個模組用「研究歷程六階段」＋「AI 使用、風險與人在迴路（HITL）」兩張圖，幫助學生看見 AI 可以介入哪些環節、哪些環節必須自己把關。"
+          intro="研究是一連串有前後順序的判斷與操作。這個模組用「研究歷程六階段」＋「AI 使用、風險與 HITL 把關」兩張圖，幫助學生看見 AI 可以介入哪些環節、哪些環節必須自己把關。"
           goals={GOALS}
         />
 
         <Block title="研究歷程六階段">
+          <img
+            src="assets/module03-research-process.png"
+            alt="研究歷程（研究報告／論文寫作）示意圖：I 探索與發想研究主題、II 文獻檢索與查找、III 文獻閱讀與分析、IV 設計與執行研究方法、V 數據蒐集與資料分析、VI 論文寫作／發表期刊；前三個階段以循環箭頭表示可反覆進行"
+            width="1280" height="720"
+            style={{display:"block",width:"100%",height:"auto",marginBottom:18}}
+          />
           <div className="stage-track">
             {RESEARCH_STAGES.map((s) => (
               <div className="stage-card" key={s.n}>
@@ -146,7 +168,10 @@ function App() {
           </div>
         </Block>
 
-        <Block title="研究歷程中 AI 的使用、風險與人在迴路（HITL）">
+        <Block title="研究歷程中 AI 的使用、風險與 HITL 把關">
+          <div className="callout" style={{marginBottom:14}}>
+            <strong>什麼是 HITL？</strong>HITL 是 Human-in-the-Loop 的簡稱，指由人參與判斷與把關的 AI 流程：AI 協助處理任務，人則在過程中的關鍵節點查核結果、決定是否採用，並承擔最後責任。
+          </div>
           <p className="hint" style={{marginBottom:14}}>
             AI 是研究歷程中的協作工具，協助提升效率；關鍵判斷、驗證與責任始終由研究者承擔。
           </p>
@@ -189,7 +214,7 @@ function App() {
             <strong>核心提醒：</strong>AI 不是取代研究者，而是擴大研究者的能力與效率。最終的判斷、驗證與責任始終由研究者承擔。
           </div>
 
-          <h3 style={{fontSize:15,marginTop:24,marginBottom:4}}>Human-in-the-loop 關鍵原則</h3>
+          <h3 style={{fontSize:15,marginTop:24,marginBottom:4}}>HITL 關鍵原則</h3>
           <div className="principle-grid">
             {HITL_PRINCIPLES.map((p, i) => (
               <div className="principle-item" key={i}>
@@ -217,13 +242,27 @@ function App() {
           </div>
         </Block>
 
+        <Block title="代理型 AI：當 AI 從提供文字轉為執行動作">
+          <p style={{marginBottom:14}}>
+            代理型人工智慧（Agentic AI）能透過連接的檔案、搜尋服務或其他工具執行多步驟任務。風險因此不只是哪句回答不正確，還包括系統能讀取哪些資料、能改動哪些檔案，以及能否對外傳送內容。原則是只給最小權限、保留監督與活動紀錄，高影響動作要經人工覆核。請它整理一批公開文獻前，先分清楚四件事：
+          </p>
+          <div className="principle-grid">
+            {AGENT_CHECKS.map((c, i) => (
+              <div className="principle-item" key={i}>
+                <p className="principle-item__title">{c.title}</p>
+                <p className="principle-item__desc">{c.desc}</p>
+              </div>
+            ))}
+          </div>
+        </Block>
+
         <Block title="核心收穫">
           <div className="callout">
             AI 可以參與研究流程、減少重複工作，但每一項效率收益都應搭配相應的風險判讀與人工檢查點。省下來的時間，不是拿來放棄判斷，而是拿來完成更重要的閱讀、驗證、比較與研究決策。
           </div>
         </Block>
 
-        <Block title="練習題｜課前四欄檢核">
+        <Block title="練習一｜課前四欄檢核">
           <PracticeNote />
           <p className="hint" style={{margin:"12px 0 14px"}}>
             研究流程中的第一個 AI 判斷，不只是「工具做不做得到」，還包括「這項課程或作業允不允許這樣做」。開始任務前，先回到課綱、作業說明、系所／學院規範或學校正式政策，再依序填完下面四欄。這張表不是替你決定能不能用 AI，而是把規範轉成可以執行的流程條件。
@@ -275,8 +314,29 @@ function App() {
           </div>
         </Block>
 
+        <Block title="練習二｜保留研究者的判斷回合">
+          <PracticeNote />
+          <p className="hint" style={{margin:"12px 0 16px"}}>
+            接續 Module 02 記下的任務目的與判準。人工把關的意義是能改變、退回或停止輸出進入下一階段；只在最後按一下確認，不代表已完成判斷。例如 AI 整理完準確率後，接手點應設在你把數字寫成應用建議之前；若還沒查到測試場景與部署證據，這項建議就先留在待查狀態。
+          </p>
+          {JUDGE_FIELDS.map((f) => (
+            <PracticeField key={f.key} label={f.label} hint={f.hint} rows={f.rows} value={judge[f.key]} onChange={setJudgeField(f.key)} />
+          ))}
+          <div className="callout callout--muted" style={{marginTop:4}}>
+            保存紀錄不等於全部公開。上傳或分享對話前，仍須檢查個資、保密與授權。
+          </div>
+        </Block>
+
         <Block title="討論／反思題">
           <ReflectionQuestions questions={QUESTIONS} />
+        </Block>
+
+        <Block title="參考資料">
+          <div className="citation-box">
+            Australian Signals Directorate. (2026, September 11). <em>Agentic AI harnesses</em>. Retrieved October 29, 2026.<br />
+            Mirończuk, M. (2026). When disclosure rules are not enough: Authorial warrant and judgment in AI-supported scholarship. <em>Ethics and Information Technology, 28</em>, Article 54.<br />
+            STM Association. (2025, September). <em>Recommendations for a classification of AI use in academic manuscript preparation</em>.
+          </div>
         </Block>
 
         <ModulePager currentId="03" />
