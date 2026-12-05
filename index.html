@@ -26,6 +26,23 @@ function ModuleCard({ m }) {
   );
 }
 
+const RESOURCES = [
+  { file: "resources.html", type: "政策查找", title: "臺大 AI 政策速查表",
+    desc: "非本站 8 模組之一，整理校內外 AI 政策查找方向。" },
+  { file: "search-strategy.html", type: "互動練習", title: "從研究題目到檢索策略",
+    desc: "拆解題目、發展詞彙、建立檢索式，搭配 Module 04 查資料庫。" }
+];
+
+function ResourceCard({ r }) {
+  return (
+    <a className="module-card" href={r.file}>
+      <span className="module-card__type" style={{marginLeft:0,marginBottom:14}}>{r.type}</span>
+      <h3 className="module-card__title">{r.title}</h3>
+      <p className="module-card__desc">{r.desc}</p>
+    </a>
+  );
+}
+
 function App() {
   return (
     <React.Fragment>
@@ -68,12 +85,10 @@ function App() {
         8 個模組不需依序完成，可自由跳轉；Module 04 完成後會送交老師批改，其餘模組僅供課堂練習與自我檢視。
       </p>
 
-      <p className="resource-link-bar">
-        延伸資源：<a href="resources.html">臺大 AI 政策速查表</a>（非本站 8 模組之一，整理校內外 AI 政策查找方向）
-      </p>
-      <p className="resource-link-bar">
-        延伸資源：<a href="search-strategy.html">從研究題目到檢索策略</a>（互動練習：拆解題目、發展詞彙、建立檢索式）
-      </p>
+      <h2 style={{maxWidth:960,margin:"0 auto",padding:"0 20px 14px",fontSize:20}}>延伸資源</h2>
+      <section className="module-grid">
+        {RESOURCES.map((r) => <ResourceCard key={r.file} r={r} />)}
+      </section>
 
       <SiteFooter />
     </React.Fragment>
