@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>從研究題目到可執行的檢索策略｜AI 素養工作坊</title>
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  /* 本頁專用樣式，類別一律以 ss- 開頭，避免影響共用版型 */
+  .ss-nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 36px;}
+  .ss-nav a,.ss-btn{font-family:inherit;font-size:14px;font-weight:600;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:8px 14px;text-decoration:none;cursor:pointer;}
+  .ss-nav a:hover,.ss-btn:hover{border-color:var(--ink);}
+  .ss-btn.is-active{background:var(--ink);border-color:var(--ink);color:#fff;}
+  .ss-btn:disabled{opacity:.5;cursor:default;}
+  .ss-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px;}
+  .ss-anchor{scroll-margin-top:90px;}
+  .ss-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;}
+  .ss-card{border:1px solid var(--line);border-top:4px solid var(--accent,var(--ink));border-radius:var(--radius);padding:16px;background:var(--paper);min-width:0;}
+  .ss-card h3{font-size:17px;margin:4px 0;}
+  .ss-card p{font-size:14px;margin:8px 0 0;}
+  .ss-tag{font-size:12px;font-weight:700;color:var(--accent,var(--ink));}
+  .ss-en{font-size:13px;color:var(--text-soft);overflow-wrap:anywhere;display:block;}
+  .ss-tree{display:grid;gap:8px;text-align:center;margin-bottom:20px;}
+  .ss-tree > div.ss-node{border:1px solid var(--line);border-radius:8px;padding:9px;background:var(--paper-soft);}
+  .ss-tree > div.ss-core{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;}
+  .ss-panel.is-hidden{display:none;}
+  .ss-venn{display:block;width:100%;max-width:420px;height:auto;margin:0 auto;}
+  .ss-scope{margin-bottom:14px;}
+  .ss-bar{height:12px;background:var(--paper-soft);border-radius:4px;overflow:hidden;margin:4px 0;}
+  .ss-bar i{display:block;height:100%;background:var(--ink-light);}
+  .ss-chips{display:flex;flex-wrap:wrap;gap:6px;}
+  .ss-chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;border:1px solid var(--line);border-radius:6px;padding:5px 9px;cursor:pointer;overflow-wrap:anywhere;}
+  .ss-chip.is-on{border-color:var(--accent);background:var(--paper-soft);}
+  input[type="checkbox"].ss-check{width:auto;margin:0;flex-shrink:0;}
+  .ss-query{border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:var(--radius);background:var(--paper-soft);padding:16px;margin-top:18px;}
+  .ss-query pre{white-space:pre-wrap;overflow-wrap:anywhere;font-family:Consolas,"Microsoft JhengHei",monospace;font-size:14px;margin:12px 0 8px;}
+  .ss-select{font-family:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);}
+  .ss-log input{min-width:110px;}
+  @media print{.site-header,.ss-nav,.ss-row,.module-pager{display:none !important;}.ss-panel.is-hidden{display:block;}}
+</style>
+<script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="assets/shared.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const { useState } = React;
+const { SiteHeader, SiteFooter, Block, PracticeNote, PracticeField } = window.SiteShared;
+
+const concepts=[
+{id:'A',name:'農藥',en:'Pesticides',role:'影響因子',summary:'貝芬替、賓克隆、益達胺；亦可擴展至殺菌劑、殺蟲劑。',color:'#246b9d',up:'農用化學品 · Agrochemicals',core:'農藥 · Pesticides',down:[['苯並咪唑類殺菌劑 → 貝芬替','Benzimidazole fungicides → Carbendazim'],['苯基脲類殺菌劑 → 賓克隆','Phenylurea fungicides → Pencycuron'],['新尼古丁類殺蟲劑 → 益達胺','Neonicotinoid insecticides → Imidacloprid']],rows:[['BT','農用化學品','Agrochemicals; agricultural chemicals'],['核心','農藥','Pesticides'],['NT','殺菌劑；殺蟲劑','Fungicides; insecticides'],['NT','苯並咪唑類殺菌劑；苯基脲類殺菌劑；新尼古丁類殺蟲劑','Benzimidazole fungicides; phenylurea fungicides; neonicotinoid insecticides'],['NT／SY','貝芬替＝多菌靈（多菌灵）','Carbendazim'],['NT／SY','賓克隆＝戊菌隆','Pencycuron'],['NT／SY','益達胺＝吡蟲啉（吡虫啉）','Imidacloprid'],['RT','農藥施用；農藥殘留；農藥暴露','Pesticide application; pesticide residues; pesticide exposure'],['RT','農藥降解；農藥污染','Pesticide degradation; pesticide contamination']]},
+{id:'B',name:'土壤',en:'Soil',role:'研究環境',summary:'農田、耕地、根際與非根際土壤。',color:'#9a6b2d',up:'廣義環境：陸域環境 · Terrestrial environment',core:'土壤 · Soil',down:[['農業土壤','Agricultural soil'],['根際土壤','Rhizosphere soil'],['非根際土壤','Bulk soil']],rows:[['廣義','陸域環境','Terrestrial environment'],['核心','土壤','Soil'],['NT','農業土壤；農田土壤','Agricultural soil; farmland soil'],['NT','根際土壤；非根際土壤','Rhizosphere soil; bulk soil'],['NT','水田土壤；表層土壤','Paddy soil; topsoil / surface soil'],['近義','土壤環境','Soil environment'],['RT','農田；耕地；根際','Farmland; cropland; arable land; rhizosphere'],['RT','土壤品質；土壤健康；土壤污染；土壤生態系','Soil quality; soil health; soil pollution; soil ecosystem']]},
+{id:'C',name:'細菌',en:'Bacteria',role:'研究對象',summary:'土壤細菌、細菌群落、微生物群落與微生物組。',color:'#257a59',up:'微生物 → 原核微生物 · Microorganisms → Prokaryotic microorganisms',core:'細菌 → 土壤細菌 · Bacteria → Soil bacteria',down:[['硝化細菌','Nitrifying bacteria'],['固氮細菌','Nitrogen-fixing bacteria'],['農藥降解細菌','Pesticide-degrading bacteria']],rows:[['BT','微生物；原核微生物','Microorganisms / microbes; prokaryotic microorganisms'],['核心','細菌','Bacteria'],['NT','土壤細菌；根際細菌','Soil bacteria; rhizobacteria'],['NT（功能）','硝化細菌；固氮細菌；農藥降解細菌','Nitrifying bacteria; nitrogen-fixing bacteria; pesticide-degrading bacteria'],['RT','細菌群落；微生物群落','Bacterial community; microbial community'],['RT','微生物相、菌相；土壤微生物群；土壤微生物組','Microbial flora / microflora; soil microbiota; soil microbiome'],['RT','土壤微生物學；微生物生態學','Soil microbiology; microbial ecology']]},
+{id:'D',name:'群落結構',en:'Community structure',role:'研究面向（可選）',summary:'群落組成、多樣性、豐度及群落變化。',color:'#76579d',up:'廣義研究領域：群落生態學／微生物生態學 · Community ecology / microbial ecology',core:'群落結構 · Community structure',down:[['微生物群落結構','Microbial community structure'],['細菌群落結構','Bacterial community structure'],['相關指標：組成／多樣性','Composition / diversity']],rows:[['廣義領域','群落生態學；微生物生態學','Community ecology; microbial ecology'],['核心／SY','群落結構；群聚結構；群集結構','Community structure'],['近相關','族群結構（非嚴格同義）','Population structure'],['NT','微生物群落結構；細菌群落結構','Microbial community structure; bacterial community structure'],['RT','群落組成；分類群組成','Community composition; taxonomic composition'],['RT','細菌多樣性；微生物多樣性','Bacterial diversity; microbial diversity'],['RT','物種豐富度；物種均勻度；相對豐度','Species richness; species evenness; relative abundance'],['RT','微生物活性；微生物生物量','Microbial activity; microbial biomass'],['RT','群落動態；群落變化','Community dynamics; community shifts'],['RT（方法）','16S rRNA基因定序；總體基因體學；變性梯度凝膠電泳','16S rRNA gene sequencing; metagenomics; denaturing gradient gel electrophoresis (DGGE)'],['RT','土壤生態毒理學；生態毒性','Soil ecotoxicology; ecotoxicity']]}
+];
+
+/* 每一列是一個詞：[繁體, 簡體, 英文, 其他繁體寫法] */
+const terms={A:[['農藥','农药','pesticid*'],['殺菌劑','杀菌剂','fungicid*'],['殺蟲劑','杀虫剂','insecticid*'],['貝芬替','多菌灵','carbendazim','多菌靈'],['賓克隆','戊菌隆','pencycuron','戊菌隆'],['益達胺','吡虫啉','imidacloprid','吡蟲啉'],['農用化學品','农用化学品','agrochemical*'],['農藥殘留','农药残留','pesticide residue*'],['農藥降解','农药降解','pesticide degradation'],['新尼古丁類','新烟碱类','neonicotinoid*'],['苯並咪唑類','苯并咪唑类','benzimidazole*'],['苯基脲類','苯基脲类','phenylurea*']],B:[['土壤','土壤','soil*'],['農田','农田','farmland'],['耕地','耕地','cropland*'],['根際','根际','rhizosphere*'],['水田土壤','水田土壤','paddy soil*'],['非根際土壤','非根际土壤','bulk soil*'],['土壤健康','土壤健康','soil health']],C:[['細菌','细菌','bacter*'],['微生物','微生物','microb*'],['菌群','菌群','microbiot*'],['菌相','菌相','microflora'],['微生物組','微生物组','microbiom*'],['微生物群落','微生物群落','microbial communit*'],['細菌群落','细菌群落','bacterial communit*'],['根際細菌','根际细菌','rhizobacter*'],['農藥降解細菌','农药降解细菌','pesticide-degrading bacteria']],D:[['族群結構','种群结构','population structure'],['群落結構','群落结构','community structure'],['群聚結構','群聚结构','community structure','群集結構'],['群落組成','群落组成','community composition'],['多樣性','多样性','diversit*'],['豐度','丰度','abundance'],['微生物活性','微生物活性','microbial activity'],['微生物生物量','微生物生物量','microbial biomass'],['群落動態','群落动态','community dynamics'],['16S rRNA基因定序','16S rRNA基因测序','16S rRNA gene sequencing'],['總體基因體學','宏基因组学','metagenomic*'],['變性梯度凝膠電泳','变性梯度凝胶电泳','denaturing gradient gel electrophoresis']]};
+
+const DEFAULTS = { A: [0,1,2,3,4,5], B: [0,1,2,3], C: [0,1,2,3,4], D: [0,1,2,3,4,5] };
+const PRESETS = [
+  { id: "explore", label: "探索 A+B" },
+  { id: "start", label: "建議起點 A+B+C" },
+  { id: "specific", label: "特定農藥 A+B+C" },
+  { id: "focused", label: "聚焦群落結構 A+B+C+D" }
+];
+const LANGS = [["tw","繁體中文"],["cn","簡體中文"],["en","英文"],["both","中英混合（含簡體）"]];
+
+function makePreset(id) {
+  const enabled = { A: true, B: true, C: id !== "explore", D: id === "focused" };
+  const chosen = Object.assign({}, DEFAULTS);
+  if (id === "specific") { chosen.A = [3,4,5]; chosen.B = [0]; }
+  return { id, enabled, chosen };
+}
+function variants(t, lang) {
+  if (lang === "tw") return [t[0], t[3]].filter(Boolean);
+  if (lang === "cn") return [t[1]];
+  if (lang === "en") return [t[2]];
+  return [...new Set([t[0], t[1], t[3], t[2]].filter(Boolean))];
+}
+const quote = (w) => (/\s/.test(w) ? '"' + w + '"' : w);
+
+const SCOPES = [
+  { label: "A AND B", width: 100, note: "探索農藥與土壤，可能含大量非微生物研究。" },
+  { label: "A AND B AND C（建議起點）", width: 76, note: "聚焦農藥對土壤微生物的研究。" },
+  { label: "A AND B AND C AND D", width: 48, note: "進一步聚焦群落結構、多樣性等面向。" },
+  { label: "特定農藥 AND B AND C AND D", width: 25, note: "把 A 限於案例題目的三種農藥。" }
+];
+
+const DATABASES = [
+  { tag: "臺灣・期刊與學位論文", name: "華藝線上圖書館", url: "https://www.airitilibrary.com/", desc: "查找中文期刊與學位論文。建議從繁體詞組開始，搭配英文摘要與關鍵字。" },
+  { tag: "臺灣・學位論文", name: "臺灣博碩士論文知識加值系統", url: "https://ndltd.ncl.edu.tw/", desc: "適合尋找土壤、微生物或農藥相關研究與方法，並追蹤參考文獻。" },
+  { tag: "臺灣・期刊索引", name: "臺灣期刊論文索引系統", url: "https://tpl.ncl.edu.tw/", desc: "補充臺灣學術期刊書目，取得全文須視館藏或開放情況。" },
+  { tag: "中國大陸・綜合學術", name: "中國知網（CNKI）", url: "https://www.cnki.net/", desc: "改用簡體詞彙與大陸農藥名稱，如多菌灵、戊菌隆、吡虫啉。" },
+  { tag: "中國大陸・綜合學術", name: "萬方數據", url: "https://www.wanfangdata.com.cn/", desc: "補充期刊、學位論文等不同收錄來源。" },
+  { tag: "國際・生醫", name: "PubMed", url: "https://pubmed.ncbi.nlm.nih.gov/", desc: "生醫與生命科學文獻，可搭配 MeSH 詞彙。收錄範圍不含所有農業研究。" },
+  { tag: "國際・農業", name: "CAB Abstracts", url: "https://www.cabidigitallibrary.org/product/ca", desc: "農業、環境與應用生命科學的索摘資料庫，須透過訂閱機構使用。" },
+  { tag: "國際・農業", name: "AGRICOLA", url: "https://www.nal.usda.gov/agricola", desc: "美國國家農業圖書館的農業文獻目錄。" },
+  { tag: "國際・引文索引", name: "Web of Science", url: "https://www.webofscience.com/", desc: "使用英文檢索式，從相關論文做向前與向後引文追蹤。部分功能須訂閱。" },
+  { tag: "國際・引文索引", name: "Scopus", url: "https://www.scopus.com/", desc: "跨領域索摘與引文資料庫。部分功能須訂閱。" }
+];
+
+const SCENARIOS = [
+  { title: "情境 1｜結果太少", ask: "同時限定三種農藥、土壤、細菌和群落結構時，若只有少數結果，如何調整？", tip: "先移除 D，再把特定農藥擴展為農藥、殺菌劑、殺蟲劑等較廣的詞；加入兩岸名稱與英文詞。" },
+  { title: "情境 2｜結果太多", ask: "大量結果與細菌群落無關，該如何聚焦？", tip: "加入 D、限定在題名／摘要／關鍵詞欄位，或只保留三種特定農藥。先讀幾篇摘要，判斷雜訊來自哪個詞。" },
+  { title: "情境 3｜只有一篇高度相關", ask: "如何利用一篇文獻繼續探索？", tip: "從作者關鍵詞補充詞彙，追查它的參考文獻（向後追蹤），並查看引用它的研究（向前追蹤），記錄新的研究方向。" }
+];
+
+const VOCAB_LINKS = [
+  ["FAO AGROVOC", "https://agrovoc.fao.org/"],
+  ["CAB Thesaurus", "https://www.cabidigitallibrary.org/cabthesaurus"],
+  ["USDA NAL Thesaurus", "https://agclass.nal.usda.gov/"],
+  ["MeSH", "https://meshb.nlm.nih.gov/"],
+  ["農藥資訊服務網", "https://pesticide.aphia.gov.tw/"]
+];
+
+const THESIS_URL = "http://tdr.lib.ntu.edu.tw/jspui/handle/123456789/34485";
+const LOG_COLUMNS = ["資料庫／日期", "檢索式／欄位", "命中筆數", "相關性觀察與調整"];
+const Ext = ({ href, children }) => <a href={href} target="_blank" rel="noopener noreferrer" style={{overflowWrap:"anywhere"}}>{children} ↗</a>;
+const Section = ({ id, title, children }) => <div id={id} className="ss-anchor"><Block title={title}>{children}</Block></div>;
+
+function Venn() {
+  return (
+    <svg className="ss-venn" viewBox="0 0 410 265" role="img" aria-label="三個重疊的圓代表農藥、土壤、細菌，中央是三者交集">
+      <defs>
+        <clipPath id="ca"><circle cx="149" cy="101" r="83" /></clipPath>
+        <clipPath id="cb"><circle cx="261" cy="101" r="83" /></clipPath>
+      </defs>
+      <circle cx="149" cy="101" r="83" fill="#246b9d" fillOpacity=".15" stroke="#246b9d" />
+      <circle cx="261" cy="101" r="83" fill="#9a6b2d" fillOpacity=".15" stroke="#9a6b2d" />
+      <circle cx="205" cy="170" r="83" fill="#257a59" fillOpacity=".15" stroke="#257a59" />
+      <g clipPath="url(#ca)"><g clipPath="url(#cb)"><circle cx="205" cy="170" r="83" fill="#1E3A5F" /></g></g>
+      <g textAnchor="middle" fontSize="15" fontWeight="700" fill="#1A1F27">
+        <text x="123" y="75">A 農藥</text><text x="287" y="75">B 土壤</text><text x="205" y="215">C 細菌</text>
+        <text x="205" y="131" fill="#fff" fontSize="12">交集</text>
+      </g>
+    </svg>
+  );
+}
+
+function App() {
+  const [tab, setTab] = useState("A");
+  const [lang, setLang] = useState("tw");
+  const [pick, setPick] = useState(makePreset("start"));
+  const [copied, setCopied] = useState("");
+  const [rows, setRows] = useState([["","","",""],["","","",""]]);
+  const [answers, setAnswers] = useState(["","",""]);
+
+  const empty = [];
+  const groups = [];
+  let total = 0;
+  concepts.forEach((c) => {
+    if (!pick.enabled[c.id]) return;
+    const words = [...new Set([...pick.chosen[c.id]].sort((x, y) => x - y).flatMap((i) => variants(terms[c.id][i], lang)))];
+    if (!words.length) { empty.push(c.id); return; }
+    total += words.length;
+    groups.push("(" + words.map(quote).join(" OR ") + ")");
+  });
+  const query = empty.length ? "" : groups.join("\nAND\n");
+
+  const update = (next) => { setPick(next); setCopied(""); };
+  const toggleGroup = (id) => update({ id: "", enabled: { ...pick.enabled, [id]: !pick.enabled[id] }, chosen: pick.chosen });
+  const toggleTerm = (id, i) => {
+    const list = pick.chosen[id];
+    update({ id: "", enabled: pick.enabled, chosen: { ...pick.chosen, [id]: list.includes(i) ? list.filter((x) => x !== i) : [...list, i] } });
+  };
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(query); setCopied("已複製"); }
+    catch (e) { setCopied("無法自動複製，請選取文字後按 Ctrl+C"); }
+  };
+  const setCell = (r, c, v) => setRows(rows.map((row, i) => (i === r ? row.map((x, j) => (j === c ? v : x)) : row)));
+  const exportCsv = () => {
+    const csv = [LOG_COLUMNS, ...rows].map((r) => r.map((v) => '"' + v.replace(/"/g, '""') + '"').join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = "literature_search_log.csv"; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  return (
+    <React.Fragment>
+      <SiteHeader />
+      <main className="page-shell page-shell--wide">
+        <header style={{marginBottom:24}}>
+          <p className="module-eyebrow">延伸資源｜搭配 Module 04 證據、資料庫與文獻品質</p>
+          <h1 className="module-title">從研究題目到可執行的檢索策略</h1>
+          <p className="hint" style={{fontSize:15,lineHeight:1.8,marginTop:14}}>
+            不要把論文題名直接丟進搜尋框。先拆解研究概念、發展中英文詞彙，再組合檢索式，依結果逐步調整。
+          </p>
+          <div className="callout" style={{marginTop:16}}>
+            <strong>案例題目：施用貝芬替、賓克隆和益達胺對土壤細菌族群結構的影響</strong>
+            <span className="ss-en">Effect of carbendazim, pencycuron and imidacloprid on soil bacterial community</span>
+          </div>
+        </header>
+
+        <nav className="ss-nav" aria-label="章節導覽">
+          <a href="#concept">01 拆解題目</a><a href="#terms">02 發展詞彙</a><a href="#logic">03 檢索邏輯</a>
+          <a href="#builder">04 建立檢索式</a><a href="#practice">05 選庫與實作</a>
+          <button type="button" className="ss-btn" onClick={() => window.print()}>列印／PDF</button>
+        </nav>
+
+        <Section id="concept" title="01｜先拆解題目，不急著搜尋">
+          <p style={{marginBottom:14}}>把研究問題拆成能獨立描述的概念，每一組概念對應一組詞彙。</p>
+          <div className="ss-grid">
+            {concepts.map((c) => (
+              <div className="ss-card" style={{"--accent":c.color}} key={c.id}>
+                <span className="ss-tag">{c.id}・{c.role}</span>
+                <h3>{c.name}</h3><span className="ss-en">{c.en}</span><p>{c.summary}</p>
+              </div>
+            ))}
+          </div>
+          <div className="callout callout--muted" style={{marginTop:14}}>
+            A、B、C 是起始檢索的三個核心概念，D 是可選的限縮條件。一開始就要求所有概念同時出現，可能漏掉只在全文描述群落結構的文獻。
+          </div>
+        </Section>
+
+        <Section id="terms" title="02｜從一個詞，發展成一組詞">
+          <p className="hint" style={{marginBottom:12}}>BT 上位／廣義詞　NT 下位／狹義詞　SY 同義／近義詞　RT 相關詞</p>
+          <div className="ss-row">
+            {concepts.map((c) => (
+              <button type="button" key={c.id} className={"ss-btn" + (tab === c.id ? " is-active" : "")} aria-pressed={tab === c.id} onClick={() => setTab(c.id)}>{c.id} {c.name}</button>
+            ))}
+          </div>
+          {concepts.map((c) => (
+            <div key={c.id} className={"ss-panel" + (tab === c.id ? "" : " is-hidden")} style={{"--accent":c.color}}>
+              <h3 style={{fontSize:17,marginBottom:10}}>{c.id}｜{c.name} <span className="hint">{c.en}</span></h3>
+              <div className="ss-tree">
+                <div className="ss-node">{c.up}</div><span aria-hidden="true">↓</span>
+                <div className="ss-node ss-core">{c.core}</div><span aria-hidden="true">↓</span>
+                <div className="ss-grid">
+                  {c.down.map((d, i) => <div className="ss-card" key={i}>{d[0]}<span className="ss-en">{d[1]}</span></div>)}
+                </div>
+              </div>
+              <div className="matrix-scroll">
+                <table className="check-table" style={{marginBottom:0}}>
+                  <thead><tr><th>詞彙關係</th><th>中文詞彙</th><th>English terms</th></tr></thead>
+                  <tbody>{c.rows.map((r, i) => <tr key={i}>{r.map((v, j) => <td key={j}>{v}</td>)}</tr>)}</tbody>
+                </table>
+              </div>
+            </div>
+          ))}
+          <div className="callout callout--muted" style={{marginTop:14}}>
+            這是教學用的檢索架構，不是索引典的正式權威紀錄。「族群結構（population structure）」與「群落結構（community structure）」在生態學上不同；考量原題目的譯名與中文用詞差異，可同時檢索，判讀時要分辨。
+          </div>
+        </Section>
+
+        <Section id="logic" title="03｜用 OR 擴展，用 AND 聚焦">
+          <p style={{marginBottom:14}}>同一概念內的替代用語使用 OR，不同概念之間使用 AND。</p>
+          <Venn />
+          <p className="hint" style={{textAlign:"center",margin:"6px 0 20px"}}>(農藥 OR 殺菌劑 OR 殺蟲劑) AND 土壤 AND (細菌 OR 微生物)</p>
+          {SCOPES.map((s) => (
+            <div className="ss-scope" key={s.label}>
+              <strong style={{fontSize:14}}>{s.label}</strong>
+              <div className="ss-bar"><i style={{width:s.width + "%"}} /></div>
+              <span className="hint">{s.note}</span>
+            </div>
+          ))}
+          <div className="callout callout--muted">
+            長條只是概念示意，不是實際命中筆數。檢全率（Recall）是找到的相關文獻占所有相關文獻的比例；檢準率（Precision）是結果中相關文獻的比例。擴展 OR 通常增加候選結果，增加 AND 通常限縮結果，也可能漏掉相關文獻。
+          </div>
+        </Section>
+
+        <Section id="builder" title="04｜互動練習：建立自己的檢索式">
+          <p style={{marginBottom:14}}>選擇語言與策略、勾選詞彙，觀察檢索式如何變動。詞群內自動使用 OR，啟用的詞群之間使用 AND。</p>
+          <div className="ss-row">
+            <label style={{fontSize:14,fontWeight:600}}>檢索語言{" "}
+              <select className="ss-select" value={lang} onChange={(e) => { setLang(e.target.value); setCopied(""); }}>
+                {LANGS.map((l) => <option key={l[0]} value={l[0]}>{l[1]}</option>)}
+              </select>
+            </label>
+            <button type="button" className="ss-btn" onClick={() => { setLang("tw"); update(makePreset("start")); }}>重設</button>
+          </div>
+          <div className="ss-row">
+            {PRESETS.map((p) => (
+              <button type="button" key={p.id} className={"ss-btn" + (pick.id === p.id ? " is-active" : "")} aria-pressed={pick.id === p.id} onClick={() => update(makePreset(p.id))}>{p.label}</button>
+            ))}
+          </div>
+          <div className="ss-grid" style={{gridTemplateColumns:"repeat(auto-fit,minmax(280px,1fr))"}}>
+            {concepts.map((c) => (
+              <div className="ss-card" style={{"--accent":c.color,opacity:pick.enabled[c.id] ? 1 : 0.6}} key={c.id}>
+                <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,marginBottom:10}}>
+                  <h3>{c.id}｜{c.name}</h3>
+                  <label style={{fontSize:13,display:"flex",alignItems:"center",gap:5}}>
+                    <input type="checkbox" className="ss-check" checked={pick.enabled[c.id]} onChange={() => toggleGroup(c.id)} />啟用詞群
+                  </label>
+                </div>
+                <div className="ss-chips">
+                  {terms[c.id].map((t, i) => {
+                    const on = pick.chosen[c.id].includes(i);
+                    return (
+                      <label key={i} className={"ss-chip" + (on ? " is-on" : "")}>
+                        <input type="checkbox" className="ss-check" checked={on} disabled={!pick.enabled[c.id]} onChange={() => toggleTerm(c.id, i)} />
+                        {variants(t, lang).join(" / ")}
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="ss-query">
+            <div className="ss-row" style={{justifyContent:"space-between",marginBottom:0}}>
+              <strong style={{fontSize:14}}>即時檢索式</strong>
+              <button type="button" className="ss-btn" onClick={copy} disabled={!query}>複製檢索式</button>
+            </div>
+            <pre aria-live="polite">{query || "（請啟用詞群，並在每個啟用的詞群中選擇至少一個詞）"}</pre>
+            <span className="hint" aria-live="polite">{copied || (empty.length ? "尚未選擇詞彙的詞群：" + empty.join("、") : groups.length + " 個詞群・" + total + " 個檢索詞")}</span>
+          </div>
+          <div className="callout callout--muted" style={{marginTop:14}}>
+            這裡只產生檢索式，不會連線查詢資料庫。各平台對括號、引號與截詞符號 * 的支援不同，特別是引號內的截詞（例如 "pesticide residue*"）不一定有效，請依各資料庫的進階檢索說明調整。生成式 AI 可以協助提出候選詞彙，但詞彙是否正確仍須用索引典、資料庫紀錄與原文確認。
+          </div>
+        </Section>
+
+        <Section id="practice" title="05｜選擇資料庫，實際檢索與修正">
+          <p style={{marginBottom:14}}>同一檢索式在不同資料庫可能得到不同結果。比較收錄範圍、檢索欄位與語言，不要只比較筆數。</p>
+          <div className="ss-grid" style={{gridTemplateColumns:"repeat(auto-fit,minmax(250px,1fr))"}}>
+            {DATABASES.map((d) => (
+              <div className="ss-card" key={d.name}>
+                <span className="ss-tag">{d.tag}</span>
+                <h3><Ext href={d.url}>{d.name}</Ext></h3><p>{d.desc}</p>
+              </div>
+            ))}
+          </div>
+
+          <h3 style={{fontSize:16,margin:"28px 0 8px"}}>情境練習</h3>
+          <PracticeNote />
+          <div style={{marginTop:14}}>
+            {SCENARIOS.map((s, i) => (
+              <div key={i} style={{marginBottom:20}}>
+                <PracticeField label={s.title} hint={s.ask} rows={2} value={answers[i]} onChange={(e) => setAnswers(answers.map((x, j) => (j === i ? e.target.value : x)))} />
+                <details style={{marginTop:-8,fontSize:14}}>
+                  <summary style={{cursor:"pointer",fontWeight:600,color:"var(--ink)"}}>顯示建議（可嘗試的方向，不是唯一答案）</summary>
+                  <p style={{marginTop:8}}>{s.tip}</p>
+                </details>
+              </div>
+            ))}
+          </div>
+
+          <h3 style={{fontSize:16,margin:"28px 0 8px"}}>檢索紀錄表</h3>
+          <p className="hint" style={{marginBottom:12}}>填入實際查詢結果與判斷。內容只保留在目前開啟的頁面，重新整理會清空；需要保留請匯出 CSV。</p>
+          <div className="matrix-scroll">
+            <table className="check-table ss-log" style={{minWidth:620,marginBottom:0}}>
+              <thead><tr>{LOG_COLUMNS.map((c) => <th key={c}>{c}</th>)}</tr></thead>
+              <tbody>
+                {rows.map((row, r) => (
+                  <tr key={r}>{row.map((v, c) => <td key={c}><input type="text" aria-label={"第 " + (r + 1) + " 筆" + LOG_COLUMNS[c]} value={v} onChange={(e) => setCell(r, c, e.target.value)} /></td>)}</tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="ss-row" style={{marginTop:12}}>
+            <button type="button" className="ss-btn" onClick={() => setRows([...rows, ["","","",""]])}>＋ 新增紀錄</button>
+            <button type="button" className="ss-btn" onClick={exportCsv}>匯出 CSV</button>
+          </div>
+          <div className="callout">
+            <strong>應該帶走的能力：</strong>能把題目拆成概念、辨認詞彙關係、使用布林邏輯，並依查詢結果說明為什麼修改檢索式，而不是只記住一組關鍵字。
+          </div>
+        </Section>
+
+        <Block title="詞彙工具">
+          <ul className="reflection-list">
+            {VOCAB_LINKS.map((l) => <li key={l[0]}><Ext href={l[1]}>{l[0]}</Ext></li>)}
+          </ul>
+        </Block>
+
+        <Block title="案例來源">
+          <div className="citation-box">
+            黃玉如. (2006). <em>施用貝芬替、賓克隆和益達胺對土壤細菌族群結構的影響</em> [Effect of carbendazim, pencycuron and imidacloprid on soil bacterial community] [碩士論文, 國立臺灣大學]. NTU Theses and Dissertations Repository. <Ext href={THESIS_URL}>{THESIS_URL}</Ext>
+            <p style={{marginTop:10}}>本頁以該論文題目作為教學範例。詞彙關係與檢索範圍為教學示意，未逐庫測試實際命中筆數。</p>
+          </div>
+        </Block>
+
+        <nav className="module-pager">
+          <a className="module-pager__link" href="module04-student.html"><span className="module-pager__label">搭配練習</span>Module 04｜證據、資料庫與文獻品質</a>
+          <a className="module-pager__home" href="index.html">回首頁</a>
+        </nav>
+      </main>
+      <SiteFooter />
+    </React.Fragment>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
