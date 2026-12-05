@@ -29,7 +29,8 @@ const QUESTIONS = [
 ];
 
 function App() {
-  const [answer, setAnswer] = useState("");
+  const [answer, setAnswer] = useState({ need: "", date: "", scope: "", check: "", keep: "" });
+  const set = (key) => (e) => setAnswer({ ...answer, [key]: e.target.value });
 
   return (
     <React.Fragment>
@@ -45,7 +46,8 @@ function App() {
 
         <Block title="核心收穫">
           <div className="callout">
-            真正有價值的不是能否寫出漂亮的提示詞，而是能否先釐清自己要解決什麼問題、需要什麼限制，以及如何判斷 AI 的回應是否可用。
+            <p style={{marginBottom:10}}>真正有價值的不是能否寫出漂亮的提示詞，而是能否先釐清自己要解決什麼問題、需要什麼限制，以及如何判斷 AI 的回應是否可用。</p>
+            <p>AI 回答不理想時，要同時檢查需求是否清楚、提供的資料是否足夠，以及模型是否出現錯誤、遺漏或缺乏證據支持的推論。清楚的需求有助於限定任務，但不保證正確，查核責任仍在自己身上。</p>
           </div>
         </Block>
 
@@ -55,14 +57,46 @@ function App() {
             label="把「幫我找資料」改寫成更清楚的需求描述"
             hint="提示：加上主題、時間範圍、資料類型、用途"
             rows={5}
-            value={answer}
-            onChange={(e) => setAnswer(e.target.value)}
+            value={answer.need}
+            onChange={set("need")}
             placeholder="例如：請幫我找 2020 年之後、與……主題相關的期刊論文，用於……"
+          />
+
+          <p className="hint" style={{margin:"20px 0 16px"}}>
+            在改寫後的需求旁，再記下三件事。這會是 Module 03 流程紀錄的第一筆資料，之後可以比較「原先授權的任務」和「AI 實際介入的程度」。本頁不會儲存內容，請自行複製留存。
+          </p>
+          <PracticeField label="① 任務日期" rows={1} value={answer.date} onChange={set("date")} />
+          <PracticeField
+            label="② 允許 AI 協助的範圍"
+            hint="能不能使用 AI，依課程、學位論文或出版情境的規範判斷；寫清楚 AI 可以做什麼、不能做什麼"
+            rows={3}
+            value={answer.scope}
+            onChange={set("scope")}
+          />
+          <PracticeField
+            label="③ 一項人工查核判準"
+            hint="要回查哪類來源、由誰檢查？"
+            rows={3}
+            value={answer.check}
+            onChange={set("check")}
+          />
+          <PracticeField
+            label="④ 哪些判斷必須自己保留？"
+            hint="哪些結論不能交由工具拍板？如果自己還無法辨認關鍵錯誤，可以縮小任務、補讀資料或請教具領域知識的人"
+            rows={3}
+            value={answer.keep}
+            onChange={set("keep")}
           />
         </Block>
 
         <Block title="討論／反思題">
           <ReflectionQuestions questions={QUESTIONS} />
+        </Block>
+
+        <Block title="參考資料">
+          <div className="citation-box">
+            McAdoo, T., Denneny, S., &amp; Lee, C. (2025, September 9). <em>Citing generative AI in APA Style: Part 3—Is AI “allowed” in APA Style?</em> APA Style.
+          </div>
         </Block>
 
         <ModulePager currentId="02" />
